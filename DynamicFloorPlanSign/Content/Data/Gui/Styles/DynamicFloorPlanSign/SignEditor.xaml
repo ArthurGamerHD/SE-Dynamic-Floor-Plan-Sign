@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sign editor styles: Fluent and the toolkit's dialogs, with the LCD mod's look. Colors: SignEditorTheme. -->
+<Styles xmlns="https://github.com/ArthurGamerHD/AcruxUI"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:addons="using:Acrux.Addons"
+        xmlns:shapes="using:Acrux.Controls.Shapes">
+  <StyleInclude Source="/Data/Gui/Styles/Acrux/Fluent/FluentStyle.xaml" />
+  <StyleInclude Source="/Data/Gui/Styles/Toolkit/Dialogs.xaml" />
+  <StyleInclude Source="/Data/Gui/Styles/Acrux/Addons/ColorPicker.xaml" />
+
+  <!-- After Dialogs.xaml, whose panel style would otherwise win: panels draw the theme's gradient. -->
+  <Style Selector="Window.sign-editor">
+    <Setter Property="Background" Value="{DynamicResource panelBackground}" />
+  </Style>
+  <Style Selector="Border.flyout-presenter">
+    <Setter Property="Background" Value="{DynamicResource panelBackground}" />
+  </Style>
+
+  <Style Selector="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource textFont}" />
+    <Setter Property="Foreground" Value="{DynamicResource fontColor}" />
+    <Setter Property="FontSize" Value="0.62" />
+  </Style>
+  <Style Selector="TextBlock.subtitle">
+    <Setter Property="Foreground" Value="{DynamicResource onSurfaceVariantColor}" />
+    <Setter Property="FontSize" Value="0.58" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="Foreground" Value="{DynamicResource accentColor}" />
+    <Setter Property="FontSize" Value="0.6" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource onSurfaceVariantColor}" />
+    <Setter Property="FontSize" Value="0.55" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="Foreground" Value="{DynamicResource onSurfaceVariantColor}" />
+    <Setter Property="FontSize" Value="0.58" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.value">
+    <Setter Property="FontSize" Value="0.56" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+  <Style Selector="TextBlock.unit">
+    <Setter Property="Foreground" Value="{DynamicResource onSurfaceVariantColor}" />
+    <Setter Property="FontSize" Value="0.56" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="4 0 0 0" />
+  </Style>
+  <Style Selector="TextBlock.tool">
+    <Setter Property="FontSize" Value="0.58" />
+  </Style>
+  <Style Selector="TextBlock.row">
+    <Setter Property="FontSize" Value="0.58" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.kind">
+    <Setter Property="Foreground" Value="{DynamicResource accentColor}" />
+    <Setter Property="FontSize" Value="0.58" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerLowColor}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="10" />
+  </Style>
+  <Style Selector="Border.preview-frame">
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerLowestColor}" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="2" />
+  </Style>
+  <!-- The ink color picker fills the card. -->
+  <Style Selector="addons|ColorView.sign-ink">
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Grid.property">
+    <Setter Property="MinHeight" Value="34" />
+  </Style>
+  <Style Selector="Slider">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0 0 8 0" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="TextBox.save-name">
+    <Setter Property="Width" Value="160" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
+  <!-- A slider's value at its end: reads as plain text, edits in place (as the LCD mod's settings rows). -->
+  <Style Selector="TextBox.value-input">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Width" Value="48" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="#00000000" />
+    <Setter Property="Foreground" Value="{DynamicResource fontColor}" />
+    <Setter Property="FontSize" Value="0.56" />
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBox.value-input:focus">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <!-- Tools: dialog buttons that light up in the accent container while active. -->
+  <!-- The preview's reset button: a small round button over the 3D view (as the minimap's map buttons). -->
+  <Style Selector="Button.view-reset">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerHighColor}" />
+  </Style>
+  <Style Selector="shapes|Path.view-reset-icon">
+    <Setter Property="Stroke" Value="{DynamicResource onSurfaceColor}" />
+  </Style>
+  <!-- The Add menu's entries: full width, text to the left. -->
+  <Style Selector="Button.add-menu-item">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="10 0 10 0" />
+  </Style>
+  <Style Selector="Button.tool-button">
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="12 4" />
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerHighColor}" />
+  </Style>
+  <Style Selector="Button.tool-button:pointerover">
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerHighestColor}" />
+  </Style>
+  <Style Selector="Button.tool-button.active">
+    <Setter Property="Background" Value="{DynamicResource accentContainerColor}" />
+  </Style>
+  <Style Selector="Button.tool-button.active TextBlock.dialog-text">
+    <Setter Property="Foreground" Value="{DynamicResource onAccentContainerColor}" />
+  </Style>
+  <Style Selector="Button.dialog-row">
+    <Setter Property="MinHeight" Value="30" />
+  </Style>
+
+  <!-- Dialog buttons stand out from the cards (before the danger style, which keeps its red). -->
+  <Style Selector="Button.dialog-button">
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerHighestColor}" />
+  </Style>
+  <Style Selector="Button.dialog-button:pointerover">
+    <Setter Property="Background" Value="{DynamicResource secondaryContainerColor}" />
+  </Style>
+  <!-- The layer rows' grip, and a row while it is dragged. -->
+  <Style Selector="Border.layer-grip-line">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="2" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource onSurfaceVariantColor}" />
+  </Style>
+  <Style Selector="Button.dialog-row:dragging">
+    <Setter Property="Background" Value="{DynamicResource accentContainerColor}" />
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+
+  <!-- Destructive actions, as the LCD mod's Buttons.xaml. -->
+  <Style Selector="Button.danger">
+    <Setter Property="Background" Value="{DynamicResource errorColor}" />
+  </Style>
+  <Style Selector="Button.danger TextBlock.dialog-text">
+    <Setter Property="Foreground" Value="{DynamicResource onAccentColor}" />
+  </Style>
+  <Style Selector="Button.primary:disabled">
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerLowColor}" />
+  </Style>
+  <Style Selector="Button.primary:disabled TextBlock.dialog-text">
+    <Setter Property="Foreground" Value="{DynamicResource disabledColor}" />
+  </Style>
+</Styles>

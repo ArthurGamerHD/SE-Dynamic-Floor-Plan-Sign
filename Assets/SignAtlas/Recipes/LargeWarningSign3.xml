@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign3" width="517" height="775" source="WarningSigns/LargeWarningSign3.png">
+  <Image sprite="Bases/Signs/LargeWarningSign3_base" x="0" y="0" />
+  <Text font="SignBold" color="#FFFFFF" x="33" y="44" width="452" height="52" tracking="0" scale="0.889">SAFETY FIRST</Text>
+  <Text font="SignBold" color="#000000" x="56" y="141" width="406" height="26" tracking="0" scale="0.782">ACCIDENTS ARE AVOIDABLE</Text>
+  <Text font="SignBold" color="#FFFFFF" x="221" y="226" width="78" height="33" tracking="-0.0028">WE</Text>
+  <Text font="SignBold" color="#FFFFFF" x="72" y="281" width="380" height="35" tracking="0.0104">HAVE WORKED</Text>
+  <Rect color="#FFFFFF" x="78" y="361" width="205" height="105" />
+  <Mask sprite="Icons/LargeWarningSign3_icon" color="#000000" x="122" y="328" />
+  <Text font="SignBold" color="#FFFFFF" x="307" y="388" width="170" height="47" tracking="-0.0501">DAYS</Text>
+  <Text font="SignBold" color="#FFFFFF" x="106" y="511" width="308" height="35" tracking="0.0365">WITHOUT A</Text>
+  <Text font="SignBold" color="#FFFFFF" x="33" y="567" width="455" height="35" tracking="0.0529">CLANG INCIDENT</Text>
+  <Text font="SignBold" color="#000000" x="66" y="680" width="386" height="29" tracking="-0.0121">WEAR PROTECTIVE</Text>
+  <Text font="SignBold" color="#000000" x="144" y="723" width="235" height="33" tracking="0.0938">EQUIPMENT</Text>
+</SignRecipe>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignAtlas texture="SignAtlas.png" width="4096" height="2048" padding="2">
+  <Sprite name="Bases/FloorPlan_Plate_Mask" kind="Mask" x="3346" y="1784" width="735" height="112" />
+  <Sprite name="Bases/HeaderBand_Small72_Mask" kind="Mask" x="1366" y="1498" width="445" height="220" cover="FFFFFFFFFFFFFFFFFFFFFFFF0000000000000000000000000000000000000000" />
+  <Sprite name="Bases/HeaderBand_Small_Mask" kind="Mask" x="769" y="1502" width="445" height="220" cover="FFFFFFFFFFFFFFFFFFFFFFFFFFFF000000000000000000000000000000000000" />
+  <Sprite name="Bases/Signs/LargeWarningSign1_base" kind="Color" x="2" y="2" width="523" height="784" />
+  <Sprite name="Bases/Signs/LargeWarningSign2_base" kind="Color" x="1056" y="2" width="517" height="775" />
+  <Sprite name="Bases/Signs/LargeWarningSign3_base" kind="Color" x="1577" y="2" width="517" height="775" />
+  <Sprite name="Bases/Signs/LargeWarningSign4_base" kind="Color" x="3116" y="989" width="524" height="319" />
+  <Sprite name="Bases/Signs/LargeWarningSign5_base" kind="Color" x="3140" y="2" width="806" height="539" />
+  <Sprite name="Bases/Signs/LargeWarningSign6_base" kind="Color" x="529" y="2" width="523" height="783" />
+  <Sprite name="Bases/Signs/LargeWarningSignEaster11_base" kind="Color" x="3603" y="545" width="438" height="437" />
+  <Sprite name="Bases/Signs/LargeWarningSignEaster2_base" kind="Color" x="2098" y="2" width="517" height="775" />
+  <Sprite name="Bases/Signs/LargeWarningSignEaster3_base" kind="Color" x="2619" y="2" width="517" height="775" />
+  <Sprite name="Bases/WhitePlate_Large" kind="Color" x="1366" y="1222" width="548" height="272" />
+  <Sprite name="Bases/WhitePlate_Small" kind="Color" x="3611" y="1560" width="445" height="220" />
+  <Sprite name="Bases/WidePanel_Large_Mask" kind="Mask" x="3059" y="1312" width="548" height="272" />
+  <Sprite name="Bases/YellowPlain" kind="Color" x="1056" y="781" width="437" height="437" />
+  <Sprite name="Bases/YellowWarning" kind="Color" x="1497" y="781" width="437" height="437" />
+  <Sprite name="Bases/YellowWarning_Triangle" kind="Color" x="1938" y="781" width="437" height="437" />
+  <Sprite name="Icons/LargeWarningSign10_icon" kind="Mask" x="3644" y="1298" width="398" height="258" cover="7070707870F870FEFCBFFEFFF6FFE6FFC7FF87FF87FF07FF037F007F007F007F" />
+  <Sprite name="Icons/LargeWarningSign11_icon" kind="Mask" x="2967" y="1588" width="375" height="219" cover="0E000F000BC06FC6EFC7FFCFFFCF67E667E667F663F660FE60FE607E00700030" />
+  <Sprite name="Icons/LargeWarningSign12_icon" kind="Mask" x="2583" y="1461" width="380" height="225" cover="FFFFFFFFFFFFFFFFFFFFFFFF0FF00FF00FF0FFFFFFFFFFFFFFFFFFFFFFFFFFFF" />
+  <Sprite name="Icons/LargeWarningSign13_icon" kind="Mask" x="367" y="1418" width="398" height="248" cover="063007F01FF01FF11FF70FF70FFF0FFF7EBFFE3FFE3FFE3FFFFFFFFEFFFCFFF8" />
+  <Sprite name="Icons/LargeWarningSign14_icon" kind="Mask" x="3644" y="986" width="330" height="308" cover="18183C3C7C3EFE7FFE7FFFFFFFFFFFFF03C003C003C007E007E00FF00FF00FF0" />
+  <Sprite name="Icons/LargeWarningSign15_icon" kind="Mask" x="2" y="790" width="314" height="314" cover="018007E03FFC3FFC3DBC7FFE77EEFFFFFFFF77EE7FFE3DBC3FFC3FFC07E00180" />
+  <Sprite name="Icons/LargeWarningSign16_icon" kind="Mask" x="1918" y="1494" width="173" height="175" cover="001CE03EF07FF87F7C7F3EFE1FF80FE007C00FE01FF03FF87CFCF87EF03FE01F" />
+  <Sprite name="Icons/LargeWarningSign1_icon" kind="Mask" x="2" y="1108" width="398" height="306" cover="783EFC7FFE7FFE7FFE7FFE7FFE7FFE7F7C3F061C1FC01FD00FF803FC00FC0018" />
+  <Sprite name="Icons/LargeWarningSign2_icon" kind="Mask" x="2379" y="1177" width="363" height="280" cover="3F007F807FC0FFF8FFFEFFFEFFFFFFFFFFFBFFF0FFC0FF80FF80FF80FF803F00" />
+  <Sprite name="Icons/LargeWarningSign3_icon" kind="Mask" x="1218" y="1502" width="114" height="163" cover="1F003FC07FF07FF8FC7CF83CF81EF81EF00FF80FFC0F7E0F7F0F3FFF0FFE07FC" />
+  <Sprite name="Icons/LargeWarningSign5_icon" kind="Mask" x="1004" y="1943" width="89" height="80" cover="018003C003C007C007E00FF00FF01FF81FF83FFC3FFC7FFE7FFEFEFFFFFFFFFF" />
+  <Sprite name="Icons/LargeWarningSign5_icon2" kind="Mask" x="2772" y="781" width="340" height="355" cover="FDFAFFFEFEFEFFFEFFFF7FFFFFFFFFFF7FFEE7FEFFFE7FFE7FFEFFFDFFC1FDC1" />
+  <Sprite name="Icons/LargeWarningSign6_icon" kind="Mask" x="367" y="1670" width="369" height="175" cover="F000F800F800D80018001FFF7FFFFFFFFFFFFFFEFFFF7FFF3FFF1F000FC003C0" />
+  <Sprite name="Icons/LargeWarningSign6_ring" kind="Mask" x="404" y="1119" width="295" height="295" cover="0FF03FFC781C700EE007C003C003C003C003C003C003E007700E781E3FFC0FF0" />
+  <Sprite name="Icons/LargeWarningSign6_slash" kind="Mask" x="703" y="1119" width="295" height="295" cover="00000000000C001C003C007800F001E003C007800F001E003C00380000000000" />
+  <Sprite name="Icons/LargeWarningSign7_icon" kind="Mask" x="3346" y="1588" width="173" height="175" cover="07E007E007E007E007E0FFFFFFFFFFFFFFFFFFFFFFFF07E007E007E007E007E0" />
+  <Sprite name="Icons/LargeWarningSign8_icon" kind="Mask" x="2182" y="1461" width="397" height="240" cover="1FFC1FFC1FF80FF807E002600260366C3F6C1BFC0FF867F77DFF0180FFFFFFFF" />
+  <Sprite name="Icons/LargeWarningSign9_icon" kind="Mask" x="2" y="1418" width="361" height="258" cover="07E00FE00FF00E701C381BD81BD81C380E701FF81FF83FFC7FFEFFFFFFFFFFFF" />
+  <Sprite name="Icons/LargeWarningSignEaster10_icon" kind="Mask" x="1002" y="1222" width="360" height="276" cover="0C670FE73FE77FE77BBE7FECFFFEFFFEFFCCE7FC3FF477FCFFFEFFFF7FFF0FC6" />
+  <Sprite name="Icons/LargeWarningSignEaster11_icon" kind="Mask" x="404" y="790" width="121" height="300" cover="FFFFFFFFFFFFFFFFFFFF7FFF7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF" />
+  <Sprite name="Icons/LargeWarningSignEaster11_icon2" kind="Mask" x="860" y="789" width="119" height="319" cover="060007FE1FFE7FFFF3FFF3FF7FFF7FFFFFFEFBFF7FFF3FFE1FFE07FF07FE0FFF" />
+  <Sprite name="Icons/LargeWarningSignEaster13_icon" kind="Mask" x="529" y="789" width="327" height="326" cover="381C7FFE7E7E7E7E7E7EFE7FDE7BCE73EE777E7E366C1E781E780FF007E007E0" />
+  <Sprite name="Icons/LargeWarningSignEaster2_icon" kind="Mask" x="2772" y="1140" width="283" height="293" cover="F000F000F800FFC07FC07FE0FFFFFFFFFFFFFFFF7FE07FC0FFC0F800F000F000" />
+  <Sprite name="Icons/LargeWarningSignEaster3_icon" kind="Mask" x="3140" y="545" width="459" height="440" cover="0D807FF67FFE7FFE7FFE7FFE7FFEFE7FFE7FFFFE7FFC7FFF7FFC6FFE6FFE01C0" />
+  <Sprite name="Icons/LargeWarningSignEaster9_icon" kind="Mask" x="2379" y="781" width="389" height="392" cover="03E007C00F801F003F007E007FFFFFFFFFFF7FFF7E003F001F000F8007C003E0" />
+  <Sprite name="Icons/SmallWarningSign6_icon" kind="Mask" x="1218" y="1669" width="97" height="135" cover="1FC01FF85FF8FFF8FFF8FFF8FFF8FFFFFFFFFFFFFFFFFFFFFFFF7FFF3FFE3FF8" />
+  <Sprite name="Catalog/decals_badge_1" kind="Mask" x="872" y="1726" width="113" height="113" cover="03C007E01FF87FFEFFFFFFFFFE7FFC3FE007E007E007E007E007FFFFFFFF7FFE" />
+  <Sprite name="Catalog/decals_badge_2" kind="Mask" x="989" y="1726" width="113" height="113" cover="03C007E01FF87FFEFFFFFFFFFFFFFFFFFFFFFC3FF81FE007E007FFFFFFFF7FFE" />
+  <Sprite name="Catalog/decals_badge_3" kind="Mask" x="1106" y="1808" width="113" height="112" cover="03C007E01FF87FFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFC3FFFFFFFFF7FFE" />
+  <Sprite name="Catalog/decals_goodai" kind="Mask" x="1319" y="1669" width="38" height="128" cover="7FFE618661FE03FE030603FE03FE03FE03FE03FE7FFE00FE7FFC7FF003FE7FFE" />
+  <Sprite name="Catalog/decals_ring" kind="Mask" x="2171" y="1705" width="125" height="128" cover="03C01FF03FFC7FFE7FFEFFFFFFFFFFFFFFFFFFFFFFFFFFFF7FFE7FFC3FF80FF0" />
+  <Sprite name="Catalog/decals_triangle" kind="Mask" x="1223" y="1808" width="128" height="108" cover="018003C003C007E007E00FF00FF01FF81FF83FFC3FFC7FFE7FFEFFFFFFFFFFFF" />
+  <Sprite name="Catalog/easter_ai_chip" kind="Mask" x="1625" y="1722" width="128" height="125" cover="3FFC3FFC3FFCBFFDFFFFFFFFFC3FFC3FFC3FFC3FFFFFFFFF3FFC3FFC3FF43FFC" />
+  <Sprite name="Catalog/easter_ai_circuit" kind="Mask" x="3170" y="1811" width="128" height="98" cover="0C670FE53FE57FE77BBE7FECFFFEFFFEFFCCE7FC3FF477FCFFFEDFFF7FFF0FC7" />
+  <Sprite name="Catalog/easter_arrow" kind="Mask" x="2583" y="1690" width="127" height="128" cover="03E007C00F801F003E007E007FFFFFFFFFFF7FFF7C003E001F000F8007C003E0" />
+  <Sprite name="Catalog/easter_badger" kind="Mask" x="2" y="1680" width="128" height="128" cover="381C7FFE7E7E7E7E7E7EFE7FDE7BCE73EE777E7E366C1E781E780FF007E007E0" />
+  <Sprite name="Catalog/easter_cutlery" kind="Mask" x="2714" y="1690" width="127" height="128" cover="000CE01EF03FF87F7C7E3EFC1FF80FE007C00FE01FF03FF87CFCF87EF03FE01F" />
+  <Sprite name="Catalog/easter_network" kind="Mask" x="2300" y="1705" width="123" height="128" cover="F000F000F800FFC052405FE0FFFFBFFFBFFFFFFF5FE05240FFC0F800F000F000" />
+  <Sprite name="Catalog/easter_radiation" kind="Mask" x="740" y="1726" width="128" height="119" cover="1818381C7C3EFE7FFE7FFFFFFFFFFFFF03C003C003C007E007E00FF00FF00FF0" />
+  <Sprite name="Catalog/easter_snowflake" kind="Mask" x="134" y="1680" width="128" height="128" cover="018007E03FFC3FFC3DBC7FFE77EEFFFFFFFF77EE7FFE3DBC3FFC3FFC07E00180" />
+  <Sprite name="Catalog/warning_airlock" kind="Mask" x="627" y="1949" width="128" height="76" cover="FFFFFFFFFFFFFFFFFFFFFFFF0FF00FF00FF0FFFFFFFFFFFFFFFFFFFFFFFFFFFF" />
+  <Sprite name="Catalog/warning_arrow_down" kind="Mask" x="2967" y="1811" width="67" height="106" cover="0FF00FF00FF00FF00FF00FF00FF00FF00FF00FF07FFE3FFC1FF80FF003C00180" />
+  <Sprite name="Catalog/warning_arrow_up" kind="Mask" x="3523" y="1588" width="69" height="128" cover="018007E00FF03FFC7FFE07E007E007E007E007E007E007E007E007E007E007E0" />
+  <Sprite name="Catalog/warning_coin" kind="Mask" x="1493" y="1722" width="128" height="126" cover="0E701E783FFC7FFE73EEFDFFFDFFFDFFFDFFFDBFFFFF7FFE7FFE3FFC1E780E72" />
+  <Sprite name="Catalog/warning_crate" kind="Mask" x="2845" y="1690" width="118" height="128" cover="03E01FF87CFCFFFEFF9FFDFFFFCFFF7DFF65FD7DFD7DFD7F7D5F3F7E1FFC0FE0" />
+  <Sprite name="Catalog/warning_crushing" kind="Mask" x="363" y="1949" width="128" height="80" cover="061006D01ED01ED11ED30FD70FDF0FDF3E9F7E1FFE1FFE1FFFFFFFFEFFFCFFF9" />
+  <Sprite name="Catalog/warning_explosion" kind="Mask" x="2427" y="1705" width="120" height="128" cover="FDFBFEFBFFFBFFFEFFFF7FFFFFFFFFFF3FFFC7FFFFFE7FEE3FFEFFFEFFE0FDC0" />
+  <Sprite name="Catalog/warning_hand" kind="Mask" x="266" y="1680" width="95" height="128" cover="1DC01FF91FF9FFF9FFF8FFF8FFF8FFFFFFFFFFFFFFFFFFFFFFFF7FFE3FFC3FF8" />
+  <Sprite name="Catalog/warning_landing" kind="Mask" x="495" y="1949" width="128" height="78" cover="1FFC1FFC1FF80FF8036002600260336E3B6E1B7C0FF867F77DDF0180FFFFFFFF" />
+  <Sprite name="Catalog/warning_medical" kind="Mask" x="1361" y="1722" width="128" height="127" cover="07E007E007E007E007E0FFFFFFFFFFFFFFFFFFFFFFFF07E007E007E007E007E0" />
+  <Sprite name="Catalog/warning_no_air" kind="Mask" x="872" y="1943" width="128" height="91" cover="07E007E00FF00E701C381BD81BD81C380E701FF81FF83FFC7FFEFFFFFFFFFFFF" />
+  <Sprite name="Catalog/warning_no_person" kind="Mask" x="3038" y="1811" width="128" height="104" cover="83C08FF0FC38F81CF83CBFFFFFFFFFFFFFFFBFFFBFCCBFCC9C1C9C388FF083C0" />
+  <Sprite name="Catalog/warning_trade" kind="Mask" x="1477" y="1952" width="128" height="68" cover="981F180E3F807F80FF80FFC07F987FDC3BFE19FE01FF01FF03FE01FC00180018" />
+  <Sprite name="Catalog/warning_turret" kind="Mask" x="2468" y="1941" width="128" height="93" cover="3F007F807FC0FFF0FFFCFFFCFFFFFFFFFFFFFEF0FEC0FFC0FF80EF80FF807F00" />
+  <Sprite name="Catalog/warning_welder" kind="Mask" x="1753" y="1945" width="128" height="83" cover="6070707870F860FEFCBFFEFFF6FFE6FF87FF87FF87FF03FF037F007F007F803F" />
+  <Sprite name="Catalog/warning_zero_g" kind="Mask" x="1615" y="1951" width="128" height="75" cover="0E000F000BC06FC6EFC7FFCF6FC667E667E667F663F660FE60FE607E00700030" />
+  <Sprite name="FloorPlan/Brackets" kind="Color" x="1918" y="1222" width="260" height="268" cover="FFFFFFFFE007C003C003C0030000000000000000C003C003C003E007FFFFFFFF" />
+  <Sprite name="FloorPlan/Frame_Mask" kind="Mask" x="2003" y="1837" width="596" height="100" cover="80018001800180018001800180018001800180018001800180018FFDFFFFFFFF" />
+  <Sprite name="FloorPlan/Marker" kind="Color" x="2003" y="1673" width="164" height="152" cover="018003C003C007E007E00FF00FF01FF83FFC3FFC7E7E7C7EFC3FF83FF81FF00F" />
+  <Sprite name="FloorPlan/MarkerArrow" kind="Color" x="1815" y="1673" width="184" height="168" cover="018003C007E00FF01FF87FFE7FFE7BDE73CE63C603C003C003C003C003C003C0" />
+  <Sprite name="Shapes/Solid" kind="Mask" x="1953" y="1945" width="8" height="8" cover="7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF7FFF0000" />
+  <Sprite name="Shapes/Disc" kind="Mask" x="1885" y="1945" width="64" height="64" cover="0FF03FFC7FFE7FFEFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF7FFE7FFE3FFC0FF0" />
+  <Font name="SignBold" face="NunitoSans 900" lineHeight="96">
+    <Glyph ch=" " advance="27" />
+    <Glyph ch="!" x="3275" y="1913" width="21" advance="26" lsb="2" inkTop="7" inkBottom="75" />
+    <Glyph ch='"' x="1101" y="1924" width="44" advance="49" lsb="3" inkTop="7" inkBottom="36" />
+    <Glyph ch="#" x="2985" y="1921" width="47" advance="58" lsb="5" inkTop="7" inkBottom="75" />
+    <Glyph ch="%" x="204" y="1812" width="87" advance="93" lsb="3" inkTop="4" inkBottom="78" />
+    <Glyph ch="&amp;" x="872" y="1843" width="73" advance="74" lsb="5" inkTop="6" inkBottom="75" />
+    <Glyph ch="'" x="3142" y="1919" width="20" advance="26" lsb="3" inkTop="7" inkBottom="36" />
+    <Glyph ch="(" x="2341" y="1941" width="27" advance="39" lsb="9" inkTop="4" inkBottom="93" />
+    <Glyph ch=")" x="2372" y="1941" width="26" advance="39" lsb="3" inkTop="4" inkBottom="93" />
+    <Glyph ch="*" x="2114" y="1941" width="38" advance="44" lsb="3" inkTop="5" inkBottom="44" />
+    <Glyph ch="+" x="2603" y="1922" width="47" advance="58" lsb="5" inkTop="23" inkBottom="70" />
+    <Glyph ch="," x="1197" y="1924" width="18" advance="26" lsb="4" inkTop="57" inkBottom="89" />
+    <Glyph ch="-" x="2275" y="1941" width="31" advance="43" lsb="6" inkTop="42" inkBottom="55" />
+    <Glyph ch="." x="2402" y="1941" width="18" advance="26" lsb="4" inkTop="57" inkBottom="74" />
+    <Glyph ch="/" x="2156" y="1941" width="38" advance="34" lsb="-2" inkTop="0" inkBottom="82" />
+    <Glyph ch="0" x="3932" y="1900" width="52" advance="58" lsb="3" inkTop="6" inkBottom="75" />
+    <Glyph ch="1" x="4044" y="1900" width="50" advance="58" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="2" x="114" y="1912" width="51" advance="58" lsb="3" inkTop="6" inkBottom="74" />
+    <Glyph ch="3" x="169" y="1912" width="51" advance="58" lsb="2" inkTop="6" inkBottom="75" />
+    <Glyph ch="4" x="3536" y="1900" width="54" advance="58" lsb="2" inkTop="7" inkBottom="74" />
+    <Glyph ch="5" x="3988" y="1900" width="52" advance="58" lsb="5" inkTop="7" inkBottom="75" />
+    <Glyph ch="6" x="2" y="1912" width="52" advance="58" lsb="4" inkTop="6" inkBottom="75" />
+    <Glyph ch="7" x="224" y="1912" width="50" advance="58" lsb="4" inkTop="7" inkBottom="74" />
+    <Glyph ch="8" x="3651" y="1900" width="53" advance="58" lsb="2" inkTop="6" inkBottom="75" />
+    <Glyph ch="9" x="58" y="1912" width="52" advance="58" lsb="2" inkTop="6" inkBottom="75" />
+    <Glyph ch=":" x="2424" y="1941" width="18" advance="26" lsb="4" inkTop="27" inkBottom="74" />
+    <Glyph ch=";" x="2446" y="1941" width="18" advance="26" lsb="4" inkTop="27" inkBottom="89" />
+    <Glyph ch="&lt;" x="2654" y="1922" width="47" advance="58" lsb="5" inkTop="22" inkBottom="72" />
+    <Glyph ch="=" x="2705" y="1922" width="47" advance="58" lsb="5" inkTop="32" inkBottom="62" />
+    <Glyph ch="&gt;" x="2756" y="1922" width="47" advance="58" lsb="5" inkTop="22" inkBottom="72" />
+    <Glyph ch="?" x="2807" y="1922" width="46" advance="46" lsb="0" inkTop="6" inkBottom="74" />
+    <Glyph ch="@" x="2603" y="1822" width="83" advance="92" lsb="4" inkTop="6" inkBottom="90" />
+    <Glyph ch="A" x="2690" y="1822" width="78" advance="73" lsb="-2" inkTop="7" inkBottom="75" />
+    <Glyph ch="B" x="1493" y="1852" width="57" advance="67" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="C" x="1625" y="1851" width="60" advance="66" lsb="4" inkTop="6" inkBottom="75" />
+    <Glyph ch="D" x="365" y="1849" width="65" advance="75" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="E" x="3223" y="1913" width="48" advance="59" lsb="6" inkTop="7" inkBottom="75" />
+    <Glyph ch="F" x="1275" y="1920" width="47" advance="56" lsb="6" inkTop="7" inkBottom="75" />
+    <Glyph ch="G" x="567" y="1849" width="61" advance="72" lsb="4" inkTop="6" inkBottom="75" />
+    <Glyph ch="H" x="434" y="1849" width="63" advance="75" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="I" x="1326" y="1920" width="18" advance="30" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="J" x="2238" y="1941" width="33" advance="38" lsb="-1" inkTop="7" inkBottom="75" />
+    <Glyph ch="K" x="295" y="1812" width="66" advance="68" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="L" x="3038" y="1919" width="48" advance="56" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="M" x="949" y="1843" width="72" advance="85" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="N" x="1689" y="1851" width="60" advance="73" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="O" x="1831" y="1845" width="69" advance="77" lsb="4" inkTop="5" inkBottom="75" />
+    <Glyph ch="P" x="1554" y="1852" width="57" advance="65" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="Q" x="1904" y="1845" width="69" advance="77" lsb="4" inkTop="5" inkBottom="96" />
+    <Glyph ch="R" x="501" y="1849" width="62" advance="68" lsb="6" inkTop="7" inkBottom="74" />
+    <Glyph ch="S" x="1355" y="1853" width="57" advance="62" lsb="3" inkTop="6" inkBottom="75" />
+    <Glyph ch="T" x="632" y="1849" width="61" advance="62" lsb="1" inkTop="7" inkBottom="74" />
+    <Glyph ch="U" x="697" y="1849" width="61" advance="72" lsb="6" inkTop="7" inkBottom="75" />
+    <Glyph ch="V" x="2772" y="1822" width="77" advance="71" lsb="-3" inkTop="7" inkBottom="75" />
+    <Glyph ch="W" x="2" y="1812" width="107" advance="108" lsb="1" inkTop="7" inkBottom="75" />
+    <Glyph ch="X" x="1025" y="1843" width="72" advance="67" lsb="-3" inkTop="7" inkBottom="74" />
+    <Glyph ch="Y" x="1757" y="1845" width="70" advance="62" lsb="-4" inkTop="7" inkBottom="75" />
+    <Glyph ch="Z" x="3362" y="1900" width="54" advance="60" lsb="4" inkTop="7" inkBottom="74" />
+    <Glyph ch="_" x="1149" y="1924" width="44" advance="48" lsb="2" inkTop="74" inkBottom="84" />
+    <Glyph ch="a" x="2934" y="1921" width="47" advance="55" lsb="3" inkTop="26" inkBottom="75" />
+    <Glyph ch="b" x="3708" y="1900" width="52" advance="60" lsb="5" inkTop="7" inkBottom="75" />
+    <Glyph ch="c" x="1977" y="1941" width="43" advance="46" lsb="3" inkTop="26" inkBottom="75" />
+    <Glyph ch="d" x="3764" y="1900" width="52" advance="60" lsb="3" inkTop="7" inkBottom="75" />
+    <Glyph ch="e" x="3090" y="1919" width="48" advance="53" lsb="3" inkTop="26" inkBottom="75" />
+    <Glyph ch="f" x="827" y="1849" width="41" advance="39" lsb="1" inkTop="7" inkBottom="75" />
+    <Glyph ch="g" x="3420" y="1900" width="54" advance="60" lsb="3" inkTop="26" inkBottom="92" />
+    <Glyph ch="h" x="278" y="1912" width="49" advance="58" lsb="5" inkTop="7" inkBottom="75" />
+    <Glyph ch="i" x="2905" y="1922" width="18" advance="27" lsb="5" inkTop="4" inkBottom="74" />
+    <Glyph ch="j" x="331" y="1912" width="28" advance="28" lsb="-5" inkTop="4" inkBottom="93" />
+    <Glyph ch="k" x="3478" y="1900" width="54" advance="56" lsb="5" inkTop="7" inkBottom="74" />
+    <Glyph ch="l" x="2310" y="1941" width="27" advance="33" lsb="5" inkTop="7" inkBottom="75" />
+    <Glyph ch="m" x="2853" y="1822" width="77" advance="87" lsb="5" inkTop="26" inkBottom="74" />
+    <Glyph ch="n" x="3170" y="1913" width="49" advance="58" lsb="5" inkTop="26" inkBottom="74" />
+    <Glyph ch="o" x="3594" y="1900" width="53" advance="58" lsb="3" inkTop="26" inkBottom="75" />
+    <Glyph ch="p" x="3820" y="1900" width="52" advance="60" lsb="5" inkTop="26" inkBottom="91" />
+    <Glyph ch="q" x="3876" y="1900" width="52" advance="60" lsb="3" inkTop="26" inkBottom="91" />
+    <Glyph ch="r" x="2198" y="1941" width="36" advance="42" lsb="5" inkTop="25" inkBottom="75" />
+    <Glyph ch="s" x="2857" y="1922" width="44" advance="48" lsb="2" inkTop="26" inkBottom="75" />
+    <Glyph ch="t" x="2024" y="1941" width="41" advance="41" lsb="0" inkTop="13" inkBottom="75" />
+    <Glyph ch="u" x="1223" y="1920" width="48" advance="58" lsb="5" inkTop="27" inkBottom="75" />
+    <Glyph ch="v" x="3302" y="1900" width="56" advance="52" lsb="-2" inkTop="27" inkBottom="74" />
+    <Glyph ch="w" x="113" y="1812" width="87" advance="83" lsb="-2" inkTop="27" inkBottom="74" />
+    <Glyph ch="x" x="762" y="1849" width="61" advance="55" lsb="-3" inkTop="27" inkBottom="74" />
+    <Glyph ch="y" x="1416" y="1853" width="57" advance="52" lsb="-2" inkTop="27" inkBottom="91" />
+    <Glyph ch="z" x="2069" y="1941" width="41" advance="47" lsb="4" inkTop="27" inkBottom="74" />
+  </Font>
+</SignAtlas>

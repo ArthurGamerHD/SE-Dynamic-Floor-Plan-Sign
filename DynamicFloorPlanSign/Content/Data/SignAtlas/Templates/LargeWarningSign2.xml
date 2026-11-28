@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign2" width="517" height="775" source="WarningSigns/LargeWarningSign2.png">
+  <Image sprite="Bases/Signs/LargeWarningSign2_base" x="0" y="0" />
+  <Text font="SignBold" color="#FFFFFF" x="192" y="23" width="145" height="80" tracking="0" scale="0.906">NO</Text>
+  <Text font="SignBold" color="#FFFFFF" x="61" y="116" width="396" height="80" tracking="0" scale="0.880">ACCESS</Text>
+  <Mask sprite="Icons/LargeWarningSign2_icon" color="#000000" x="72" y="226" />
+  <Text font="SignBold" color="#000000" x="55" y="523" width="408" height="27" tracking="-0.0392">AUTOMATED TURRETS</Text>
+  <Text font="SignBold" color="#000000" x="65" y="562" width="393" height="30" tracking="0" scale="0.920">BEYOND THIS POINT</Text>
+  <Text font="SignBold" color="#FFFFFF" x="65" y="634" width="388" height="43" tracking="0" scale="0.891">TRESPASSERS</Text>
+  <Text font="SignBold" color="#FFFFFF" x="58" y="697" width="401" height="44" tracking="0" scale="0.876">WILL BE SHOT!</Text>
+</SignRecipe>

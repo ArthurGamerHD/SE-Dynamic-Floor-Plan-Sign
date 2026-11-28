@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_HeaderBand_Small72_Mask" xml:space="preserve">
+    <value>Header band (short)</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_HeaderBand_Small_Mask" xml:space="preserve">
+    <value>Header band</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_WhitePlate_Large" xml:space="preserve">
+    <value>White plate (large)</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_WhitePlate_Small" xml:space="preserve">
+    <value>White plate (small)</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_WidePanel_Large_Mask" xml:space="preserve">
+    <value>Wide Panel Large</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_YellowPlain" xml:space="preserve">
+    <value>Yellow plate</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_YellowWarning" xml:space="preserve">
+    <value>Yellow warning plate</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_YellowWarning_Triangle" xml:space="preserve">
+    <value>Yellow warning triangle</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_decals_badge_1" xml:space="preserve">
+    <value>Rank 1</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_decals_badge_2" xml:space="preserve">
+    <value>Rank 2</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_decals_badge_3" xml:space="preserve">
+    <value>Rank 3</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_decals_goodai" xml:space="preserve">
+    <value>GoodAI</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_decals_ring" xml:space="preserve">
+    <value>Ring</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_decals_triangle" xml:space="preserve">
+    <value>Triangle</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_ai_chip" xml:space="preserve">
+    <value>AI chip</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_ai_circuit" xml:space="preserve">
+    <value>AI circuit</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_arrow" xml:space="preserve">
+    <value>Arrow</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_badger" xml:space="preserve">
+    <value>Badger</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_cutlery" xml:space="preserve">
+    <value>Cutlery</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_network" xml:space="preserve">
+    <value>Agent network</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_radiation" xml:space="preserve">
+    <value>Radiation</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_easter_snowflake" xml:space="preserve">
+    <value>Snowflake</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_airlock" xml:space="preserve">
+    <value>Airlock</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_arrow_down" xml:space="preserve">
+    <value>Arrow down</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_arrow_up" xml:space="preserve">
+    <value>Arrow up</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_coin" xml:space="preserve">
+    <value>Space credit</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_crate" xml:space="preserve">
+    <value>Crate</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_crushing" xml:space="preserve">
+    <value>Crushing hazard</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_explosion" xml:space="preserve">
+    <value>Explosion</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_hand" xml:space="preserve">
+    <value>Hand</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_landing" xml:space="preserve">
+    <value>Landing ship</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_medical" xml:space="preserve">
+    <value>Medical cross</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_no_air" xml:space="preserve">
+    <value>No atmosphere</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_no_person" xml:space="preserve">
+    <value>No entry</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_trade" xml:space="preserve">
+    <value>Trade arrows</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_turret" xml:space="preserve">
+    <value>Turret</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_welder" xml:space="preserve">
+    <value>Welder</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Catalog_warning_zero_g" xml:space="preserve">
+    <value>Zero-G</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_FloorPlan_Brackets" xml:space="preserve">
+    <value>Floor plan brackets</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_FloorPlan_Marker" xml:space="preserve">
+    <value>Floor plan chevron</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_FloorPlan_MarkerArrow" xml:space="preserve">
+    <value>Floor plan arrow</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Shapes_Solid" xml:space="preserve">
+    <value>Solid</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Shapes_Disc" xml:space="preserve">
+    <value>Disc</value>
+  </data>
+  <data name="DynamicFloorPlanSign_SpritePart_icon" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="DynamicFloorPlanSign_SpritePart_icon2" xml:space="preserve">
+    <value>{0} (2)</value>
+  </data>
+  <data name="DynamicFloorPlanSign_SpritePart_ring" xml:space="preserve">
+    <value>{0} (ring)</value>
+  </data>
+  <data name="DynamicFloorPlanSign_SpritePart_slash" xml:space="preserve">
+    <value>{0} (slash)</value>
+  </data>
+  <data name="DynamicFloorPlanSign_SpritePart_base" xml:space="preserve">
+    <value>{0} (base)</value>
+  </data>
+  <data name="DynamicFloorPlanSign_SpritePart_other" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_Bases_FloorPlan_Plate_Mask" xml:space="preserve">
+    <value>Floor plan background</value>
+  </data>
+  <data name="DynamicFloorPlanSign_Sprite_FloorPlan_Frame_Mask" xml:space="preserve">
+    <value>Floor plan frame</value>
+  </data>
+</root>

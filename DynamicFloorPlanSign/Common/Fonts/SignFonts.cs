@@ -189,6 +189,23 @@ namespace DynamicFloorPlanSign.Common.Fonts
             return TryGetGlyph(c, fontName, out glyph);
         }
 
+        /// <summary>
+        /// Adds a [font] tag name for each registered font other than the built-in one (priority below zero), in
+        /// priority order: the in-game font name when it has one, else the XML face.
+        /// </summary>
+        public static void GetTagNames(List<string> names)
+        {
+            for (int i = 0; i < Fonts.Count; i++)
+            {
+                SignFont font = Fonts[i];
+                if (font.Priority < 0)
+                    continue;
+                string name = font.DefinitionNames.Count > 0 ? font.DefinitionNames[0] : font.Face ?? font.Name;
+                if (!string.IsNullOrEmpty(name) && !names.Contains(name))
+                    names.Add(name);
+            }
+        }
+
         /// <summary>True when a [font="..."] tag naming <paramref name="fontName"/> selects a registered font.</summary>
         public static bool IsKnownFont(string fontName)
         {

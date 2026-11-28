@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign14" width="432" height="433" source="WarningSignsEaster/LargeWarningSign14.png">
+  <Image sprite="Bases/YellowWarning_Triangle" x="-5" y="-3" />
+  <Mask sprite="Icons/LargeWarningSign14_icon" color="#000000" x="49" y="98" />
+  <Text font="SignBold" color="#F6BE0E" x="126" y="26" width="267" height="37" tracking="0.0155">WARNING</Text>
+</SignRecipe>

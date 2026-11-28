@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSignEaster2" width="517" height="775" source="WarningSignsEaster/LargeWarningSignEaster2.png">
+  <Image sprite="Bases/Signs/LargeWarningSignEaster2_base" x="0" y="0" />
+  <Text font="SignBold" color="#FFFFFF" x="99" y="34" width="329" height="71" tracking="0" scale="0.911">NOTICE</Text>
+  <Text font="SignBold" color="#000000" x="18" y="130" width="482" height="24" tracking="-0.0458">MEMORY BASED MULTI-AGENT</Text>
+  <Mask sprite="Icons/LargeWarningSignEaster2_icon" color="#000000" x="90" y="199" />
+  <Text font="SignBold" color="#FFFFFF" x="81" y="532" width="367" height="59" tracking="-0.0153">MEMETIC</Text>
+  <Text font="SignBold" color="#FFFFFF" x="98" y="607" width="332" height="59" tracking="-0.0411">BADGER</Text>
+  <Text font="SignBold" color="#000000" x="116" y="696" width="288" height="22" tracking="-0.0060">OUR UNITS USE AN</Text>
+  <Text font="SignBold" color="#000000" x="28" y="732" width="462" height="21" tracking="0.0177">ADVANCED AI ARCHITECTURE</Text>
+</SignRecipe>

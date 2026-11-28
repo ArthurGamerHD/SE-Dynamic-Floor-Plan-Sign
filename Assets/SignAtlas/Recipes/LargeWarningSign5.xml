@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign5" width="806" height="539" source="WarningSigns/LargeWarningSign5.png">
+  <Image sprite="Bases/Signs/LargeWarningSign5_base" x="0" y="0" />
+  <Mask sprite="Icons/LargeWarningSign5_icon" color="#F6BE0E" x="51" y="23" />
+  <Text font="SignBold" color="#F6BE0E" x="258" y="42" width="296" height="46" tracking="0.0146">CAUTION</Text>
+  <Text font="SignBold" color="#000000" x="33" y="161" width="408" height="49" tracking="0.0623">EXPLOSIVE</Text>
+  <Text font="SignBold" color="#000000" x="87" y="225" width="304" height="49" tracking="0.0293">DANGER</Text>
+  <Text font="SignBold" color="#000000" x="54" y="315" width="248" height="41" tracking="0.0771">NO FIRE</Text>
+  <Text font="SignBold" color="#000000" x="54" y="381" width="349" height="41" tracking="0.0376">NO SPARKS</Text>
+  <Text font="SignBold" color="#000000" x="51" y="448" width="388" height="41" tracking="0.0213">WATCH OUT!</Text>
+  <Mask sprite="Icons/LargeWarningSign5_icon2" color="#000000" x="436" y="146" />
+</SignRecipe>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign4" width="524" height="319" source="WarningSigns/LargeWarningSign4.png">
+  <Image sprite="Bases/Signs/LargeWarningSign4_base" x="0" y="0" />
+  <Text font="SignBold" color="#000000" x="72" y="91" width="385" height="58" tracking="0.0011">STORAGE</Text>
+  <Text font="SignBold" color="#000000" x="153" y="176" width="220" height="55" tracking="-0.0208">AREA</Text>
+</SignRecipe>

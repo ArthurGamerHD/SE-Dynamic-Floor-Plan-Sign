@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign13" width="436" height="438" source="WarningSigns/LargeWarningSign13.png">
+  <Image sprite="Bases/YellowWarning_Triangle" x="1" y="1" />
+  <Mask sprite="Icons/LargeWarningSign13_icon" color="#000000" x="20" y="169" />
+  <Text font="SignBold" color="#F6BE0E" x="131" y="29" width="267" height="38" tracking="-0.0073">WARNING</Text>
+  <Text font="SignBold" color="#000000" x="89" y="89" width="267" height="28" tracking="0.0527">HAZARDOUS</Text>
+  <Text font="SignBold" color="#000000" x="55" y="136" width="335" height="28" tracking="0.0857">ENVIRONMENT!</Text>
+</SignRecipe>

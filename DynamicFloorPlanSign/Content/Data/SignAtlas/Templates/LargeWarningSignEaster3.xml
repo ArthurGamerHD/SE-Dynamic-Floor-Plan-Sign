@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSignEaster3" width="517" height="775" source="WarningSignsEaster/LargeWarningSignEaster3.png">
+  <Image sprite="Bases/Signs/LargeWarningSignEaster3_base" x="0" y="0" />
+  <Text font="SignBold" color="#F6BE0E" x="85" y="26" width="347" height="51" tracking="-0.0339">WARNING</Text>
+  <Text font="SignBold" color="#000000" x="66" y="115" width="380" height="34" tracking="-0.0125">AI GRID BLOCKS</Text>
+  <Mask sprite="Icons/LargeWarningSignEaster3_icon" color="#000000" x="28" y="168" />
+  <Text font="SignBold" color="#000000" x="118" y="634" width="277" height="35" tracking="-0.0252">ADVANCED</Text>
+  <Text font="SignBold" color="#000000" x="35" y="688" width="447" height="34" tracking="-0.0155">GENERAL AI IN USE</Text>
+</SignRecipe>

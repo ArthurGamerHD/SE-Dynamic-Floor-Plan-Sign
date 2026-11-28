@@ -85,7 +85,7 @@ namespace DynamicFloorPlanSign
             TrackGridEvents(grid);
 
             List<IMySlimBlock> blocks = new List<IMySlimBlock>();
-            grid.GetBlocks(blocks, IsFloorPlan);
+            grid.GetBlocks(blocks, IsDynamicSign);
             for (int i = 0; i < blocks.Count; i++)
             {
                 MyCubeBlock fat = blocks[i].FatBlock as MyCubeBlock;
@@ -114,7 +114,7 @@ namespace DynamicFloorPlanSign
             // (notably after creative paste), so only resolve/process it next tick.
             QueueNextFrame(delegate
             {
-                if (!IsFloorPlan(slim))
+                if (!IsDynamicSign(slim))
                     return;
 
                 MyCubeBlock fat = slim.FatBlock as MyCubeBlock;
@@ -138,7 +138,7 @@ namespace DynamicFloorPlanSign
 
         void SetupFloorPlan(MyCubeBlock block)
         {
-            if (block == null || !IsFloorPlan(block.SlimBlock))
+            if (block == null || !IsDynamicSign(block.SlimBlock))
                 return;
 
             Track(block);

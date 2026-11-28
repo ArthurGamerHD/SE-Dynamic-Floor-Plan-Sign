@@ -3,6 +3,7 @@ using DynamicFloorPlanSign.Common.Networking;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using VRage.Game.ModAPI;
+using DynamicFloorPlanSign.Common.Warning;
 using VRageMath;
 
 
@@ -14,7 +15,7 @@ namespace DynamicFloorPlanSign
         void ProcessServerRequest(long gridId, Vector3I position, string text, ulong sender)
         {
             MyCubeBlock block;
-            if (!TryResolveFloorPlan(gridId, position, out block))
+            if (!TryResolveSign(gridId, position, out block))
                 return;
 
             long identityId = ResolveSenderIdentityId(sender);
@@ -49,7 +50,7 @@ namespace DynamicFloorPlanSign
             }
 
             NotifyIfLocalSender(sender,
-                text == null ? "Restored original sign." : "Sign changed to " + text + ".");
+                text == null ? "Restored original sign." : "Sign changed to " + DescribeFor(block, text) + ".");
         }
     }
 }

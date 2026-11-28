@@ -4,6 +4,7 @@ using Adk.Utils;
 using DynamicFloorPlanSign.Client.Rendering;
 using DynamicFloorPlanSign.Common;
 using DynamicFloorPlanSign.Common.Networking;
+using DynamicFloorPlanSign.Common.Warning;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using VRage.Game;
@@ -31,7 +32,7 @@ namespace DynamicFloorPlanSign
 
         public void RestoreBlockModel(MyCubeBlock block)
         {
-            if (Headless || block == null || block.MarkedForClose || !IsFloorPlan(block.SlimBlock))
+            if (Headless || block == null || block.MarkedForClose || !IsDynamicSign(block.SlimBlock))
                 return;
 
             string customText;
@@ -47,8 +48,13 @@ namespace DynamicFloorPlanSign
             if (block == null || block.BlockDefinition == null || block.CubeGrid == null)
                 return;
 
+            WarningSignInfo face = FaceInfo(block);
+            if (face == null)
+                return;
             string text;
-            if (!VanillaSignCatalog.TryGetLabel(block.BlockDefinition.Id.SubtypeName, out text))
+            if (!face.IsFloorPlan)
+                text = "warning sign";
+            else if (!VanillaSignCatalog.TryGetLabel(block.BlockDefinition.Id.SubtypeName, out text))
             {
                 Notify("Unable to find vanilla text", MyFontEnum.Red);
                 return;
@@ -86,7 +92,7 @@ namespace DynamicFloorPlanSign
 
         void OnBlockModelChange(MyCubeBlock block)
         {
-            if (Headless || !_startupReady || block == null || _applying.Contains(block.EntityId) || !IsFloorPlan(block.SlimBlock))
+            if (Headless || !_startupReady || block == null || _applying.Contains(block.EntityId) || !IsDynamicSign(block.SlimBlock))
                 return;
 
             RestoreBlockModel(block);
@@ -102,8 +108,25 @@ namespace DynamicFloorPlanSign
             if (string.IsNullOrWhiteSpace(vanillaModel))
                 return;
 
-            string renderModel = RuntimeMwmBuilder.BuildModel(text, typeof(DynamicFloorPlanSignSession),
-                () => RestoreBlockModel(block));
+            WarningSignInfo face = FaceInfo(block);
+            WarningDesignXml design = ParseFor(face, text);
+            if (design == null)
+            {
+                ApplyInteractiveVanillaModel(block);
+                return;
+            }
+            string renderModel;
+            try
+            {
+                // Null while a mod font's page is being generated: the callback applies the model when it is ready.
+                renderModel = RuntimeMwmBuilder.BuildWarningModel(vanillaModel, face, design,
+                    typeof(DynamicFloorPlanSignSession), () => RestoreBlockModel(block));
+            }
+            catch (Exception e)
+            {
+                LogHelper.Log(MyLogSeverity.Error, "sign model failed for " + vanillaModel + ": " + e);
+                return;
+            }
             if (renderModel == null)
                 return;
 
@@ -120,7 +143,19 @@ namespace DynamicFloorPlanSign
             if (string.IsNullOrWhiteSpace(vanillaModel))
                 return;
 
-            string renderModel = RuntimeMwmBuilder.BuildDetectorModel(vanillaModel, typeof(DynamicFloorPlanSignSession));
+            string renderModel;
+            WarningSignInfo face = FaceInfo(block);
+            if (face == null)
+                return;
+            try
+            {
+                renderModel = RuntimeMwmBuilder.BuildWarningDetectorModel(vanillaModel, face, typeof(DynamicFloorPlanSignSession));
+            }
+            catch (Exception e)
+            {
+                LogHelper.Log(MyLogSeverity.Error, "interactive sign model failed for " + vanillaModel + ": " + e);
+                return;
+            }
             ApplyRenderModelKeepingVanillaState(block, renderModel, vanillaModel);
         }
 

@@ -81,6 +81,37 @@ namespace DynamicFloorPlanSign.Common
             return result.ToString();
         }
 
+        /// <summary>
+        /// One line of a layout's text element, with the same character, digit and [font] rules as the classic label:
+        /// uppercase, at most <see cref="MAX_LINE_LENGTH"/> visible characters, line breaks read as spaces.
+        /// </summary>
+        public static string NormalizeLine(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                return string.Empty;
+            return NormalizeVisibleText(input.Replace('\r', ' ').Replace('\n', ' ').Trim().ToUpperInvariant());
+        }
+
+        /// <summary>The visible characters of a normalized line or label: [font] tags removed.</summary>
+        public static string StripFontTags(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('[') < 0)
+                return text ?? string.Empty;
+            StringBuilder result = new StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                string font;
+                int length;
+                if (TryReadFontTag(text, i, out font, out length))
+                {
+                    i += length - 1;
+                    continue;
+                }
+                result.Append(text[i]);
+            }
+            return result.ToString();
+        }
+
         public static SignTextSpec Parse(string input)
         {
             if (string.IsNullOrWhiteSpace(input))

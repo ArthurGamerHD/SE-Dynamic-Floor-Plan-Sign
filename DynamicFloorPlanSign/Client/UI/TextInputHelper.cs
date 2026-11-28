@@ -33,6 +33,16 @@ namespace DynamicFloorPlanSign.Client.UI
         static string _currentTitle = string.Empty;
         static string _currentSubTitle = string.Empty;
         static string _initialText = string.Empty;
+        // The screen in front when the text screen was asked for (null in game, the sign editor's over it): the text
+        // screen has closed once that one is in front again.
+        static string _baseScreen;
+        static bool _pending;
+
+        /// <summary>True from the request until the text screen has closed and its callback ran.</summary>
+        public static bool IsOpen
+        {
+            get { return _pending; }
+        }
 
         public static void SpawnForLocalPlayer(
             string title,
@@ -49,6 +59,8 @@ namespace DynamicFloorPlanSign.Client.UI
             _initialText = initialText ?? string.Empty;
             _currentCallback = callback;
             _currentReadonly = readOnly;
+            _baseScreen = MyAPIGateway.Gui != null ? MyAPIGateway.Gui.ActiveGamePlayScreen : null;
+            _pending = true;
 
             if (_clientTextInput != null)
                 _clientTextInput.Close();
@@ -63,6 +75,7 @@ namespace DynamicFloorPlanSign.Client.UI
             _clientTextInput = null;
             _currentCallback = null;
             _wasOpened = false;
+            _pending = false;
             RestoreLcdName();
         }
 
@@ -113,15 +126,18 @@ namespace DynamicFloorPlanSign.Client.UI
             DynamicFloorPlanSignSession.QueueNextFrame(CheckIfIsOpened);
         }
 
+        // Every way out (closed, or the text screen could not be made) passes here.
         static void RestoreLcdName()
         {
+            _pending = false;
             if (_cockpitDefinition != null && _cockpitDefinition.ScreenAreas != null && _cockpitDefinition.ScreenAreas.Count > 0)
                 _cockpitDefinition.ScreenAreas[0].DisplayName = _originalLcdDisplayName;
         }
 
         static void CheckIfIsOpened()
         {
-            bool isOpen = MyAPIGateway.Gui != null && MyAPIGateway.Gui.IsCursorVisible;
+            bool isOpen = MyAPIGateway.Gui != null && MyAPIGateway.Gui.IsCursorVisible &&
+                          !string.Equals(MyAPIGateway.Gui.ActiveGamePlayScreen, _baseScreen, StringComparison.Ordinal);
 
             if (isOpen || !_wasOpened)
             {
@@ -136,6 +152,7 @@ namespace DynamicFloorPlanSign.Client.UI
 
             Action<string> callback = _currentCallback;
             _currentCallback = null;
+            _pending = false;
             if (callback != null)
                 callback(text);
 

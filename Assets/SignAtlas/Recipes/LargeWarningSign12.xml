@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign12" width="435" height="437" source="WarningSigns/LargeWarningSign12.png">
+  <Image sprite="Bases/YellowWarning_Triangle" x="-1" y="-1" />
+  <Mask sprite="Icons/LargeWarningSign12_icon" color="#000000" x="27" y="181" />
+  <Text font="SignBold" color="#F6BE0E" x="155" y="27" width="221" height="38" tracking="-0.0265">DANGER</Text>
+  <Text font="SignBold" color="#000000" x="121" y="97" width="194" height="28" tracking="0.0712">AIRLOCK</Text>
+  <Text font="SignBold" color="#000000" x="90" y="143" width="262" height="29" tracking="0.0370">MECHANISM</Text>
+</SignRecipe>

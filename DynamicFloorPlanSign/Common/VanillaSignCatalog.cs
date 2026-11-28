@@ -32,6 +32,14 @@ namespace DynamicFloorPlanSign.Common
 
         static readonly Dictionary<string, string> SubtypeToLabel = BuildReverse();
 
+        /// <summary>Every vanilla label, alphabetically: the editor's templates.</summary>
+        public static List<string> Labels()
+        {
+            var labels = new List<string>(LabelToSubtype.Keys);
+            labels.Sort(StringComparer.Ordinal);
+            return labels;
+        }
+
         public static bool TryGetSubtype(string label, out string subtype)
         {
             return LabelToSubtype.TryGetValue(label, out subtype);

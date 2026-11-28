@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign7" width="548" height="272" source="WarningSigns/LargeWarningSign7.png">
+  <Image sprite="Bases/WhitePlate_Large" x="0" y="0" />
+  <Mask sprite="Bases/WidePanel_Large_Mask" color="#008954" x="0" y="0" />
+  <Mask sprite="Icons/LargeWarningSign7_icon" color="#FFFFFF" x="52" y="48" />
+  <Rect color="#FFFFFF" x="281" y="19" width="13" height="233" radius="6.5" />
+  <Text font="SignBold" color="#FFFFFF" x="254" y="114" width="239" height="42" tracking="0" scale="0.901" rotation="90">MEDICAL</Text>
+  <Text font="SignBold" color="#FFFFFF" x="354" y="114" width="199" height="42" tracking="0" scale="0.919" rotation="90">ROOMS</Text>
+</SignRecipe>

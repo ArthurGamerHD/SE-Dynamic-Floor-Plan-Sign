@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign16" width="548" height="269" source="WarningSignsEaster/LargeWarningSign16.png">
+  <Image sprite="Bases/WhitePlate_Large" x="0" y="-3" />
+  <Mask sprite="Bases/WidePanel_Large_Mask" color="#1F578F" x="0" y="-3" />
+  <Mask sprite="Icons/LargeWarningSign16_icon" color="#FFFFFF" x="52" y="45" />
+  <Rect color="#FFFFFF" x="281" y="16" width="13" height="233" radius="6.5" />
+  <Text font="SignBold" color="#FFFFFF" x="270" y="102" width="192" height="57" tracking="0" scale="0.894" rotation="90">MESS</Text>
+  <Text font="SignBold" color="#FFFFFF" x="368" y="103" width="184" height="56" tracking="0" scale="0.887" rotation="90">HALL</Text>
+</SignRecipe>

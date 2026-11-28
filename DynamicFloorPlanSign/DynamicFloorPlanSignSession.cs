@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 using Adk.Utils;
+using DynamicFloorPlanSign.Client.Editor;
+using DynamicFloorPlanSign.Client.Editor.Preview;
 using DynamicFloorPlanSign.Client.Rendering;
 using DynamicFloorPlanSign.Client.UI;
 using DynamicFloorPlanSign.Common.Fonts;
+using DynamicFloorPlanSign.Common.Warning;
 using Generated;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
@@ -24,6 +27,9 @@ namespace DynamicFloorPlanSign
 
         const string NATIVE_FONT_XML = @"SignFonts\Native\FontData.xml";
 
+        /// <summary>The mod's folder: runtime models reference its textures (the sign atlas) by absolute path.</summary>
+        internal static string ModPath { get; private set; }
+
         List<Action> _nextFrame = new List<Action>();
         List<Action> _thisFrame = new List<Action>();
         bool _registered;
@@ -36,6 +42,22 @@ namespace DynamicFloorPlanSign
 
             SignFonts.AddFont(-1, NATIVE_FONT_XML, 0, null, ModContext.ModItem);
             SignFonts.Load();
+
+            ModPath = ModContext.ModPath;
+            // Warning sign designs draw from the sign atlas; the server validates them against its map too.
+            try
+            {
+                SignAtlasMap.Load(ModContext.ModItem);
+            }
+            catch (Exception e)
+            {
+                LogHelper.Log(MyLogSeverity.Error, "failed to load the sign atlas map; warning signs stay vanilla: " + e);
+            }
+
+            // The design editor draws through the Acrux UI mod when the world has it (clients only).
+            SignEditorUi.Connect(ModContext.ModItem);
+            if (!Headless)
+                Client.Editor.SpriteNames.LoadTexts(ModContext.ModPath);
         }
 
         public override void BeforeStart()
@@ -103,6 +125,12 @@ namespace DynamicFloorPlanSign
         protected override void UnloadData()
         {
             TextInputHelper.Shutdown();
+            SignEditorUi.Disconnect();
+            Client.Editor.SignAtlasPixels.Clear();
+            Client.Editor.SpriteNames.Clear();
+            Client.Editor.SignTemplateStorage.Clear();
+            Client.Editor.SpriteThumbnails.Clear();
+            WarningTemplates.Clear();
 
             SetLocalSignInputBlocked(false);
 
@@ -137,6 +165,7 @@ namespace DynamicFloorPlanSign
             RuntimeMwmBuilder.ClearSessionCache(typeof(DynamicFloorPlanSignSession));
 
             SignFonts.Unload();
+            SignAtlasMap.Unload();
 
             _tracked.Clear();
             _trackedGrids.Clear();

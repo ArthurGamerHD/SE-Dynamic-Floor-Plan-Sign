@@ -7,6 +7,9 @@
         <SubtypeId>DynamicFloorPlanSignStorage</SubtypeId>
       </Id>
       <RegisteredStorageGuids>
+        <!-- The sign's design (written by this version). -->
+        <guid>651d5fd6-3db8-49f7-a48b-a63a2620c5c5</guid>
+        <!-- Legacy: the live version's classic labels, read only. -->
         <guid>4383a2b9-cc56-4f7f-a8b9-8cd9e084f63f</guid>
       </RegisteredStorageGuids>
     </EntityComponent>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign1" width="523" height="784" source="WarningSigns/LargeWarningSign1.png">
+  <Image sprite="Bases/Signs/LargeWarningSign1_base" x="0" y="0" />
+  <Text font="SignBold" color="#FFFFFF" x="99" y="37" width="332" height="72" tracking="0" scale="0.907">NOTICE</Text>
+  <Text font="SignBold" color="#000000" x="20" y="132" width="483" height="24" tracking="0.0141">OFFERS CHANGE OVER TIME</Text>
+  <Mask sprite="Icons/LargeWarningSign1_icon" color="#000000" x="69" y="206" />
+  <Text font="SignBold" color="#FFFFFF" x="75" y="540" width="374" height="59" tracking="-0.0132">TRADING</Text>
+  <Text font="SignBold" color="#FFFFFF" x="82" y="614" width="361" height="60" tracking="-0.0119">STATION</Text>
+  <Text font="SignBold" color="#000000" x="31" y="710" width="464" height="27" tracking="-0.0074">NO WEAPONS ALLOWED</Text>
+  <Text font="SignBold" color="#000000" x="54" y="745" width="414" height="27" tracking="-0.0108">WITHIN THIS STATION</Text>
+</SignRecipe>

@@ -1,4 +1,5 @@
 using System;
+using DynamicFloorPlanSign.Client.Editor;
 using DynamicFloorPlanSign.Client.UI;
 using DynamicFloorPlanSign.Common;
 using DynamicFloorPlanSign.Common.Networking;
@@ -7,6 +8,7 @@ using Sandbox.ModAPI;
 using VRage.Game;
 using VRage.Game.ModAPI;
 using VRage.ModAPI;
+using DynamicFloorPlanSign.Common.Warning;
 using VRageMath;
 
 namespace DynamicFloorPlanSign
@@ -19,7 +21,7 @@ namespace DynamicFloorPlanSign
 
         const double RAY_LENGTH = 20.0;
         
-        const string RAYCAST_FAIL = "Look at a FloorPlan sign to edit it.";
+        const string RAYCAST_FAIL = "Look at a floor plan or warning sign to edit it.";
 
         internal static void Notify(string text, string font = MyFontEnum.Green)
         {
@@ -41,7 +43,7 @@ namespace DynamicFloorPlanSign
 
         void OpenEditor(MyCubeBlock block)
         {
-            if (!IsFloorPlan(block?.SlimBlock))
+            if (!IsDynamicSign(block?.SlimBlock))
                 return;
 
             if (!CanLocalPlayerEditSign(block))
@@ -52,13 +54,36 @@ namespace DynamicFloorPlanSign
 
             long gridId = block.CubeGrid.EntityId;
             Vector3I position = block.Position;
-            string initialText = GetCurrentLabel(block);
+
+            // The design editor needs the Acrux UI mod; without it a floor plan sign falls back to the LCD editor and
+            // its classic label.
+            if (SignEditorUi.IsReady)
+            {
+                new SignEditorScreen(block, delegate(string edited) { SubmitText(gridId, position, edited); }).Open();
+                return;
+            }
+            WarningSignInfo face = FaceInfo(block);
+            if (face == null || !face.IsFloorPlan)
+            {
+                Notify("Editing warning signs needs the Acrux UI mod in this world.", MyFontEnum.Red);
+                return;
+            }
+
+            WarningDesignXml design = ParseFor(face, GetCurrentLabel(block));
+            string classic = ClassicLabels.ToClassic(design);
+            string hint = "A-Z, spaces, | / \\ + - = _ < >, [font=\"name\"]...[/font]; max " + SignTextRules.MAX_LINE_LENGTH +
+                          " chars/line, 2 lines";
+            if (classic == null)
+            {
+                classic = ClassicLabels.PlainText(design);
+                hint = "This sign has a design made in the editor; saving here replaces it. " + hint;
+            }
 
             TextInputHelper.SpawnForLocalPlayer(
                 "Floor Plan Sign editor",
                 delegate(string entered) { SubmitText(gridId, position, entered); },
-                initialText,
-                "A-Z, spaces, | / \\ + - = _ < >, [font=\"name\"]...[/font]; max " + SignTextRules.MAX_LINE_LENGTH + " chars/line, 2 lines");
+                classic,
+                hint);
         }
 
         void OnMessageEntered(string messageText, ref bool sendToOthers)
@@ -94,20 +119,31 @@ namespace DynamicFloorPlanSign
 
         public void SubmitText(long gridId, Vector3I position, string rawText)
         {
-            string unknownFont = SignTextRules.FindUnknownFont(rawText);
-            if (unknownFont != null)
-                Notify("Unknown sign font '" + unknownFont + "'; using the default font.", MyFontEnum.Red);
-
-            string normalized = SignTextRules.Normalize(rawText);
-            if (normalized.Length == 0)
-            {
-                Notify("Sign text is empty after filtering.", MyFontEnum.Red);
+            MyCubeBlock currentBlock;
+            if (!TryResolveSign(gridId, position, out currentBlock))
                 return;
+
+            WarningSignInfo face = FaceInfo(currentBlock);
+            bool warning = face == null || !face.IsFloorPlan;
+            if (!WarningDesignCodec.IsDesign(rawText))
+            {
+                if (warning)
+                {
+                    Notify("That is a floor plan label: warning signs take designs from the editor.", MyFontEnum.Red);
+                    return;
+                }
+                string unknownFont = SignTextRules.FindUnknownFont(rawText);
+                if (unknownFont != null)
+                    Notify("Unknown sign font '" + unknownFont + "'; using the default font.", MyFontEnum.Red);
             }
 
-            MyCubeBlock currentBlock;
-            if (!TryResolveFloorPlan(gridId, position, out currentBlock))
+            string normalized = NormalizeFor(currentBlock, rawText);
+            if (normalized.Length == 0)
+            {
+                Notify(warning ? "The design is empty after filtering." : "Sign text is empty after filtering.",
+                    MyFontEnum.Red);
                 return;
+            }
 
             if (!CanLocalPlayerEditSign(currentBlock))
             {
@@ -169,7 +205,7 @@ namespace DynamicFloorPlanSign
             }
 
             IMySlimBlock slim = grid.GetCubeBlock(cell.Value);
-            if (!IsFloorPlan(slim))
+            if (!IsDynamicSign(slim))
             {
                 Notify(RAYCAST_FAIL, MyFontEnum.Red);
                 return false;

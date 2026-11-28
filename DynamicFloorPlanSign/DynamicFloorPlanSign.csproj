@@ -8,12 +8,6 @@
         <Platforms>AnyCPU</Platforms>
     </PropertyGroup>
     <ItemGroup>
-        <ProjectReference Include="..\External\Adk\Adk.Analyzer\Adk.Analyzer.csproj"
-                          OutputItemType="Analyzer" ReferenceOutputAssembly="false">
-            <SetPlatform>Platform=AnyCPU</SetPlatform>
-        </ProjectReference>
-    </ItemGroup>
-    <ItemGroup>
         <PackageReference Include="Mal.Mdk2.ModAnalyzers" Version="2.1.16">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -39,6 +33,22 @@
         <AdditionalFiles Remove="Content\Data\SBC files can go here"/>
         <None Remove="thumb.png"/>
     </ItemGroup>
+    <!-- The editor UI runs in the Acrux UI mod: ClientApi (thin generated wrappers + bridge runtime) and the Acrux / ADK
+         generators (including the network and constants generators this mod uses) come from the Acrux.Sdk package in
+         ../packages (update with ../update-acrux.sh / .bat). adk.ini selects the generators. -->
+    <ItemGroup>
+        <PackageReference Include="Acrux.Sdk" Version="0.0.9" PrivateAssets="all" />
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Update="Client\Editor\SignEditorView.cs">
+            <DependentUpon>SignEditorView.xaml</DependentUpon>
+        </Compile>
+    </ItemGroup>
+    <!-- Rider preview (Debug builds, Acrux Preview plugin): the theme and stylesheet the editor gets in game. -->
+    <PropertyGroup>
+        <AcruxPreviewDesignResources>DynamicFloorPlanSign.Client.Editor.DesignTheme</AcruxPreviewDesignResources>
+        <AcruxPreviewDesignStyles>/Data/Gui/Styles/DynamicFloorPlanSign/SignEditor.xaml</AcruxPreviewDesignStyles>
+    </PropertyGroup>
     <Import Project="..\External\Adk\Adk.Utils\Adk.Utils.projitems" Label="Shared" />
     <Import Project="..\External\Adk\Adk.Compression\Adk.Compression.projitems" Label="Shared" />
     <Import Project="..\External\Adk\Adk.Image\Adk.Image.projitems" Label="Shared" />

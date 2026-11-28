@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="SmallWarningSign6" width="441" height="218" source="WarningSigns/SmallWarningSign6.png">
+  <Image sprite="Bases/WhitePlate_Small" x="-2" y="-3" />
+  <Mask sprite="Bases/HeaderBand_Small72_Mask" color="#1F578F" x="-2" y="-3" />
+  <Text font="SignBold" color="#FFFFFF" x="93" y="18" width="261" height="51" tracking="0.0047">NOTICE</Text>
+  <Text font="SignBold" color="#000000" x="8" y="86" width="316" height="34" tracking="0.0018">AUTHORIZED</Text>
+  <Text font="SignBold" color="#000000" x="26" y="128" width="285" height="34" tracking="0.0036">PERSONNEL</Text>
+  <Text font="SignBold" color="#000000" x="83" y="167" width="167" height="43" tracking="0.0169">ONLY</Text>
+  <Mask sprite="Icons/SmallWarningSign6_icon" color="#000000" x="324" y="81" />
+</SignRecipe>

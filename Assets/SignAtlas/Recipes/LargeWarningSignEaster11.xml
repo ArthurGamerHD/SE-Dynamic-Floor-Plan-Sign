@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSignEaster11" width="438" height="437" source="WarningSignsEaster/LargeWarningSignEaster11.png">
+  <Image sprite="Bases/Signs/LargeWarningSignEaster11_base" x="0" y="0" />
+  <Mask sprite="Icons/LargeWarningSignEaster11_icon" color="#505052" x="105" y="37" />
+  <Mask sprite="Icons/LargeWarningSignEaster11_icon2" color="#7EBD42" x="215" y="18" />
+  <Text font="SignBold" color="#7EBD42" x="79" y="344" width="279" height="29" tracking="0.0109">POWERED BY</Text>
+  <Text font="SignBold" color="#7EBD42" x="140" y="383" width="154" height="29" tracking="0.0529">GoodAI</Text>
+</SignRecipe>

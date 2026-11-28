@@ -1,0 +1,795 @@
+{
+ "atlases": [
+  {
+   "key": "easter",
+   "cm": "Textures/Models/Cubes/WarningSignsEaster_cm.DDS",
+   "alphamask": "Textures/Models/Cubes/WarningSignsEaster_alphamask.DDS",
+   "size": 2048
+  },
+  {
+   "key": "warning",
+   "cm": "Textures/Models/Cubes/WarningSigns_cm.DDS",
+   "alphamask": null,
+   "size": 2048
+  },
+  {
+   "key": "decals",
+   "cm": null,
+   "alphamask": "Textures/Models/Cubes/Decals_Atlas_A_01_alphamask.DDS",
+   "size": 2048
+  }
+ ],
+ "symbols": [
+  {
+   "atlas": "easter",
+   "key": "ai_chip",
+   "name": "AI chip",
+   "rect": [
+    147,
+    259,
+    416,
+    522
+   ],
+   "rule": "Dark",
+   "threshold": 100,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "network",
+   "name": "Agent network",
+   "rect": [
+    676,
+    219,
+    941,
+    495
+   ],
+   "rule": "Dark",
+   "threshold": 100,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "arrow",
+   "name": "Arrow",
+   "rect": [
+    51,
+    826,
+    439,
+    1216
+   ],
+   "rule": "Dark",
+   "threshold": 100,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "badger",
+   "name": "Badger",
+   "rect": [
+    532,
+    820,
+    855,
+    1143
+   ],
+   "rule": "Dark",
+   "threshold": 100,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "snowflake",
+   "name": "Snowflake",
+   "rect": [
+    996,
+    899,
+    1307,
+    1211
+   ],
+   "rule": "Dark",
+   "threshold": 100,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "ai_circuit",
+   "name": "AI circuit",
+   "rect": [
+    513,
+    1403,
+    871,
+    1677
+   ],
+   "rule": "Dark",
+   "threshold": 100,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "radiation",
+   "name": "Radiation",
+   "rect": [
+    988,
+    1365,
+    1316,
+    1671
+   ],
+   "rule": "Dark",
+   "threshold": 100,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "cutlery",
+   "name": "Cutlery",
+   "rect": [
+    69,
+    1784,
+    243,
+    1959
+   ],
+   "rule": "Light",
+   "threshold": 200,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "turret",
+   "name": "Turret",
+   "rect": [
+    648,
+    237,
+    1013,
+    502
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "explosion",
+   "name": "Explosion",
+   "rect": [
+    1563,
+    159,
+    1896,
+    514
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "hand",
+   "name": "Hand",
+   "rect": [
+    1907,
+    646,
+    2009,
+    784
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "no_air",
+   "name": "No atmosphere",
+   "rect": [
+    62,
+    964,
+    421,
+    1220
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "crushing",
+   "name": "Crushing hazard",
+   "rect": [
+    495,
+    972,
+    891,
+    1218
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "no_person",
+   "name": "No entry",
+   "rect": [
+    963,
+    1254,
+    1346,
+    1566
+   ],
+   "rule": "Dark",
+   "threshold": 110,
+   "exclude": [
+    [
+     1018,
+     1250,
+     1052,
+     1300
+    ],
+    [
+     1262,
+     1236,
+     1320,
+     1290
+    ]
+   ]
+  },
+  {
+   "atlas": "warning",
+   "key": "crate",
+   "name": "Crate",
+   "rect": [
+    1546,
+    1008,
+    1717,
+    1193
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "coin",
+   "name": "Space credit",
+   "rect": [
+    1774,
+    1015,
+    1944,
+    1183
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "trade",
+   "name": "Trade arrows",
+   "rect": [
+    1600,
+    1177,
+    1856,
+    1314
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "zero_g",
+   "name": "Zero-G",
+   "rect": [
+    50,
+    1458,
+    421,
+    1674
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "welder",
+   "name": "Welder",
+   "rect": [
+    495,
+    1425,
+    891,
+    1681
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "medical",
+   "name": "Medical cross",
+   "rect": [
+    68,
+    1784,
+    244,
+    1959
+   ],
+   "rule": "Light",
+   "threshold": 200,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "landing",
+   "name": "Landing ship",
+   "rect": [
+    1171,
+    1786,
+    1549,
+    2017
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "airlock",
+   "name": "Airlock",
+   "rect": [
+    1622,
+    1782,
+    1999,
+    2005
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "arrow_down",
+   "name": "Arrow down",
+   "rect": [
+    646,
+    997,
+    713,
+    1103
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "arrow_up",
+   "name": "Arrow up",
+   "rect": [
+    50,
+    1495,
+    128,
+    1640
+   ],
+   "rule": "Dark",
+   "threshold": 70,
+   "exclude": []
+  },
+  {
+   "atlas": "decals",
+   "key": "badge_1",
+   "name": "Rank 1",
+   "rect": [
+    1321,
+    1095,
+    1434,
+    1208
+   ],
+   "rule": "Alphamask",
+   "threshold": 128,
+   "exclude": []
+  },
+  {
+   "atlas": "decals",
+   "key": "badge_2",
+   "name": "Rank 2",
+   "rect": [
+    1321,
+    940,
+    1434,
+    1053
+   ],
+   "rule": "Alphamask",
+   "threshold": 128,
+   "exclude": []
+  },
+  {
+   "atlas": "decals",
+   "key": "badge_3",
+   "name": "Rank 3",
+   "rect": [
+    1321,
+    786,
+    1434,
+    898
+   ],
+   "rule": "Alphamask",
+   "threshold": 128,
+   "exclude": []
+  },
+  {
+   "atlas": "decals",
+   "key": "triangle",
+   "name": "Triangle",
+   "rect": [
+    3,
+    1092,
+    382,
+    1412
+   ],
+   "rule": "Alphamask",
+   "threshold": 128,
+   "exclude": []
+  },
+  {
+   "atlas": "decals",
+   "key": "ring",
+   "name": "Ring",
+   "rect": [
+    638,
+    634,
+    830,
+    830
+   ],
+   "rule": "Alphamask",
+   "threshold": 128,
+   "exclude": []
+  },
+  {
+   "atlas": "decals",
+   "key": "goodai",
+   "name": "GoodAI",
+   "rect": [
+    1139,
+    924,
+    1221,
+    1203
+   ],
+   "rule": "Alphamask",
+   "threshold": 128,
+   "exclude": []
+  }
+ ],
+ "stickers": [
+  {
+   "atlas": "easter",
+   "key": "ai_grid",
+   "name": "Warning: AI grid",
+   "rect": [
+    18,
+    7,
+    538,
+    783
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "memetic",
+   "name": "Notice: Memetic Badger",
+   "rect": [
+    578,
+    7,
+    1097,
+    790
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "arrow",
+   "name": "Arrow",
+   "rect": [
+    18,
+    802,
+    465,
+    1243
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "badger",
+   "name": "Badger",
+   "rect": [
+    471,
+    802,
+    914,
+    1243
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "cold",
+   "name": "Caution: cold",
+   "rect": [
+    929,
+    802,
+    1375,
+    1243
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "goodai",
+   "name": "Powered by GoodAI",
+   "rect": [
+    12,
+    1261,
+    461,
+    1700
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "ai_powered",
+   "name": "Caution: AI powered",
+   "rect": [
+    471,
+    1261,
+    914,
+    1700
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "radiation",
+   "name": "Warning: radiation",
+   "rect": [
+    929,
+    1261,
+    1375,
+    1700
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "easter",
+   "key": "mess_hall",
+   "name": "Mess hall",
+   "rect": [
+    0,
+    1719,
+    585,
+    2026
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "safety_first",
+   "name": "Safety first",
+   "rect": [
+    22,
+    15,
+    541,
+    783
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "turrets",
+   "name": "No access: turrets",
+   "rect": [
+    578,
+    15,
+    1097,
+    783
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "explosive",
+   "name": "Caution: explosive",
+   "rect": [
+    1115,
+    7,
+    1931,
+    553
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "no_access",
+   "name": "No access",
+   "rect": [
+    1115,
+    563,
+    1562,
+    783
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "authorized",
+   "name": "Notice: authorized only",
+   "rect": [
+    1580,
+    563,
+    2030,
+    790
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "no_air",
+   "name": "Warning: no atmosphere",
+   "rect": [
+    18,
+    802,
+    456,
+    1243
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "hazard",
+   "name": "Warning: hazardous",
+   "rect": [
+    471,
+    802,
+    910,
+    1243
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "visitors",
+   "name": "Notice: visitors",
+   "rect": [
+    936,
+    802,
+    1448,
+    1587
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "trading",
+   "name": "Trading station",
+   "rect": [
+    1470,
+    802,
+    1997,
+    1587
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "zero_g",
+   "name": "Warning: zero-G",
+   "rect": [
+    18,
+    1265,
+    456,
+    1700
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "construction",
+   "name": "Warning: construction",
+   "rect": [
+    471,
+    1265,
+    910,
+    1700
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "medical",
+   "name": "Medical rooms",
+   "rect": [
+    15,
+    1726,
+    570,
+    2011
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "storage",
+   "name": "Storage area",
+   "rect": [
+    592,
+    1712,
+    1119,
+    2041
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "landing",
+   "name": "Caution: landing area",
+   "rect": [
+    1138,
+    1599,
+    1573,
+    2041
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  },
+  {
+   "atlas": "warning",
+   "key": "airlock",
+   "name": "Danger: airlock",
+   "rect": [
+    1587,
+    1599,
+    2034,
+    2041
+   ],
+   "rule": "Sticker",
+   "threshold": 0,
+   "exclude": []
+  }
+ ]
+}

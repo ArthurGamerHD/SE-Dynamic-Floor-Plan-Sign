@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign8" width="436" height="437" source="WarningSigns/LargeWarningSign8.png">
+  <Image sprite="Bases/YellowWarning_Triangle" x="0" y="-1" />
+  <Mask sprite="Icons/LargeWarningSign8_icon" color="#000000" x="20" y="177" />
+  <Text font="SignBold" color="#F6BE0E" x="143" y="27" width="243" height="38" tracking="0.0098">CAUTION</Text>
+  <Text font="SignBold" color="#000000" x="57" y="87" width="329" height="29" tracking="0.0320">LANDING AREA</Text>
+  <Text font="SignBold" color="#000000" x="50" y="133" width="341" height="35" tracking="0.0596">SHIPS/DRONES</Text>
+</SignRecipe>

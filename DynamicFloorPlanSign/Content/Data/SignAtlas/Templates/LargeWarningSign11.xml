@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign11" width="438" height="437" source="WarningSigns/LargeWarningSign11.png">
+  <Image sprite="Bases/YellowWarning_Triangle" x="1" y="0" />
+  <Mask sprite="Icons/LargeWarningSign11_icon" color="#000000" x="32" y="194" />
+  <Text font="SignBold" color="#F6BE0E" x="132" y="28" width="267" height="38" tracking="-0.0073">WARNING</Text>
+  <Text font="SignBold" color="#000000" x="106" y="91" width="232" height="41" tracking="0.0585">ZERO-G</Text>
+  <Text font="SignBold" color="#000000" x="140" y="140" width="164" height="42" tracking="0.0463">ZONE</Text>
+</SignRecipe>

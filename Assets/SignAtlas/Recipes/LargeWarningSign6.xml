@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSign6" width="523" height="783" source="WarningSigns/LargeWarningSign6.png">
+  <Image sprite="Bases/Signs/LargeWarningSign6_base" x="0" y="0" />
+  <Text font="SignBold" color="#FFFFFF" x="287" y="361" width="350" height="68" tracking="0.0089" rotation="270">NOTICE</Text>
+  <Text font="SignBold" color="#000000" x="136" y="232" width="452" height="49" tracking="-0.0038" rotation="270">AUTHORIZED</Text>
+  <Text font="SignBold" color="#000000" x="94" y="221" width="409" height="49" tracking="0.0004" rotation="270">PERSONNEL</Text>
+  <Text font="SignBold" color="#000000" x="140" y="212" width="191" height="50" tracking="0.0014" rotation="270">ONLY</Text>
+  <Text font="SignBold" color="#000000" x="17" y="157" width="271" height="25" tracking="0" scale="0.825" rotation="270">VISITORS MUST BE</Text>
+  <Text font="SignBold" color="#000000" x="-124" y="251" width="458" height="24" tracking="0" scale="0.874" rotation="270">ACCOMPANIED BY A CERTIFIED</Text>
+  <Text font="SignBold" color="#000000" x="-122" y="202" width="359" height="25" tracking="0" scale="0.820" rotation="270">ENGINEER AT ALL TIMES!</Text>
+  <Mask sprite="Icons/LargeWarningSign6_ring" color="#B91A2A" x="73" y="460" />
+  <Mask sprite="Icons/LargeWarningSign6_icon" color="#000000" x="34" y="501" />
+  <Mask sprite="Icons/LargeWarningSign6_slash" color="#B91A2A" x="73" y="460" />
+</SignRecipe>

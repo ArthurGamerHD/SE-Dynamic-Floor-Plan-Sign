@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSignEaster13" width="436" height="438" source="WarningSignsEaster/LargeWarningSignEaster13.png">
+  <Image sprite="Bases/YellowPlain" x="1" y="0" />
+  <Mask sprite="Icons/LargeWarningSignEaster13_icon" color="#000000" x="56" y="17" />
+  <Text font="SignBold" color="#000000" x="64" y="352" width="315" height="23" tracking="0.0513">MEMETIC BADGER</Text>
+  <Text font="SignBold" color="#000000" x="85" y="389" width="270" height="24" tracking="0.0182">ARCHITECTURE</Text>
+</SignRecipe>

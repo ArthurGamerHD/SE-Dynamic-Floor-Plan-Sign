@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="LargeWarningSignEaster10" width="438" height="438" source="WarningSignsEaster/LargeWarningSignEaster10.png">
+  <Image sprite="Bases/YellowWarning_Triangle" x="1" y="0" />
+  <Mask sprite="Icons/LargeWarningSignEaster10_icon" color="#000000" x="38" y="139" />
+  <Text font="SignBold" color="#F6BE0E" x="144" y="29" width="243" height="37" tracking="0.0308">CAUTION</Text>
+  <Text font="SignBold" color="#000000" x="80" y="97" width="280" height="29" tracking="0.0427">AI POWERED</Text>
+</SignRecipe>

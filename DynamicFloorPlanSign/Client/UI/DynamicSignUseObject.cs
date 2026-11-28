@@ -6,6 +6,7 @@ using VRage.Game.ModAPI;
 using VRage.ModAPI;
 using VRage.Utils;
 using VRageMath;
+using DynamicFloorPlanSign.Common.Warning;
 using VRageRender.Import;
 
 namespace DynamicFloorPlanSign.Client.UI
@@ -160,12 +161,12 @@ namespace DynamicFloorPlanSign.Client.UI
                         _clipboardLabel = currentLabel;
 
                         DynamicFloorPlanSignSession.Notify(
-                            $"Copied label '{_clipboardLabel}'.");
+                            $"Copied '{DynamicFloorPlanSignSession.DescribeFor(_block, _clipboardLabel)}'.");
                     }
                     else
                     {
                         DynamicFloorPlanSignSession.Notify(
-                            "No label to copy from this floor plan sign.",
+                            "Nothing to copy from this sign.",
                             MyFontEnum.Red);
                     }
 
@@ -197,7 +198,7 @@ namespace DynamicFloorPlanSign.Client.UI
                     _clipboardLabel);
 
                 DynamicFloorPlanSignSession.Notify(
-                    $"Pasted label '{_clipboardLabel}' to floor plan sign.",
+                    $"Pasted '{DynamicFloorPlanSignSession.DescribeFor(_block, _clipboardLabel)}'.",
                     MyFontEnum.White);
 
                 return true;

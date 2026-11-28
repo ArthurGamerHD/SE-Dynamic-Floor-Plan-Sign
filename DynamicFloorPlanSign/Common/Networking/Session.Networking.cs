@@ -3,6 +3,7 @@ using DynamicFloorPlanSign.Common.Networking;
 using Generated;
 using Sandbox.Game;
 using Sandbox.ModAPI;
+using DynamicFloorPlanSign.Common.Warning;
 using VRageMath;
 
 namespace DynamicFloorPlanSign
@@ -112,7 +113,7 @@ namespace DynamicFloorPlanSign
 
             // null is the explicit "restore vanilla / remove custom text" intent.
             bool restore = update.Text == null;
-            if (!restore && update.Text.Length > SignTextRules.MAX_SERIALIZED_LENGTH)
+            if (!restore && update.Text.Length > WarningDesignCodec.MAX_SERIALIZED_LENGTH)
                 return;
 
             DynamicFloorPlanSignSession session = Instance;
@@ -126,7 +127,19 @@ namespace DynamicFloorPlanSign
 
                 if (!restore)
                 {
-                    update.Text = SignTextRules.Normalize(update.Text);
+                    // A design means what the block it is for draws: a floor plan layout or a warning sign design.
+                    string normalized = session.NormalizeForPosition(update.GridId,
+                        new Vector3I(update.X, update.Y, update.Z), update.Text);
+                    if (normalized == null)
+                    {
+                        // The server only takes designs for signs it has; clients get the server's canonical text.
+                        if (MyAPIGateway.Multiplayer.IsServer)
+                            return;
+                    }
+                    else
+                    {
+                        update.Text = normalized;
+                    }
                     if (update.Text.Length == 0)
                         return;
                 }

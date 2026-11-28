@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sign editor (floor plan and warning signs): 2D/3D preview with tools (left), layers and selection properties (right). -->
+<Window xmlns="https://github.com/ArthurGamerHD/AcruxUI"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editor="using:DynamicFloorPlanSign.Client.Editor"
+        xmlns:preview="using:DynamicFloorPlanSign.Client.Editor.Preview"
+        xmlns:addons="using:Acrux.Addons"
+        xmlns:shapes="using:Acrux.Controls.Shapes"
+        x:Class="DynamicFloorPlanSign.Client.Editor.SignEditorView"
+        x:DataType="editor:SignEditorViewModel"
+        Classes="sign-editor"
+        Title="{Binding Title}"
+        CanMaximize="False"
+        CanMinimize="False"
+        Width="1180"
+        Height="700"
+        Padding="16 4 16 16">
+  <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="*,340">
+
+    <TextBlock Grid.ColumnSpan="2" Classes="subtitle" Text="{Binding Subtitle}" Margin="0 0 0 10" />
+
+    <!-- Preview and tools -->
+    <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="0 0 14 0">
+      <Grid ColumnDefinitions="*,Auto" Margin="0 0 0 8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <!-- One Add button: its menu picks what to place (the button shows it while placing). -->
+          <DropDownButton Classes="{Binding AddToolClasses}">
+            <TextBlock Classes="dialog-text tool" Text="{Binding AddToolText}" />
+            <DropDownButton.Flyout>
+              <Flyout x:Name="AddMenu">
+                <StackPanel Spacing="4" MinWidth="140">
+                  <Button Classes="add-menu-item" Command="{Binding AddTextCommand}">
+                    <TextBlock Classes="dialog-text" Text="Text" />
+                  </Button>
+                  <Button Classes="add-menu-item" Command="{Binding AddIconCommand}">
+                    <TextBlock Classes="dialog-text" Text="Icon" />
+                  </Button>
+                  <Button Classes="add-menu-item" Command="{Binding AddBoxCommand}">
+                    <TextBlock Classes="dialog-text" Text="Box" />
+                  </Button>
+                  <!-- Floor plan signs: the classic chevron in its brackets, grouped. -->
+                  <Button Classes="add-menu-item" Command="{Binding AddMarkerCommand}" IsVisible="{Binding CanAddMarker}">
+                    <TextBlock Classes="dialog-text" Text="Marker" />
+                  </Button>
+                </StackPanel>
+              </Flyout>
+            </DropDownButton.Flyout>
+          </DropDownButton>
+          <Button Classes="tool-button" Command="{Binding ToggleFlatCommand}">
+            <TextBlock Classes="dialog-text tool" Text="{Binding ViewModeText}" />
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+          <TextBox Classes="save-name" Text="{Binding SaveName, Mode=TwoWay}" PlaceholderText="Name" MaxLength="48" />
+          <Button Classes="tool-button" Command="{Binding SaveCommand}">
+            <TextBlock Classes="dialog-text tool" Text="Save" />
+          </Button>
+          <Button Classes="tool-button" Command="{Binding OpenCommand}">
+            <TextBlock Classes="dialog-text tool" Text="Load..." />
+          </Button>
+          <Button Classes="tool-button" Command="{Binding ImportExportCommand}">
+            <TextBlock Classes="dialog-text tool" Text="Import / Export" />
+          </Button>
+        </StackPanel>
+      </Grid>
+      <Border Grid.Row="1" Classes="preview-frame">
+        <Grid>
+          <preview:SignPreviewView x:Name="Preview" />
+          <!-- 3D only (the 2D view is always head-on): back to the starting camera. -->
+          <Button Classes="view-reset" Command="{Binding ResetViewCommand}" IsVisible="{Binding IsPerspective}"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" ToolTip.Tip="Reset view">
+            <shapes:Path Classes="view-reset-icon" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Data="{Binding ResetViewIcon}"
+                  StrokeThickness="2" StrokeLineCap="Round" />
+          </Button>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Layers and the selection -->
+    <ScrollViewer Grid.Row="1" Grid.Column="1" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="10" Margin="0 0 10 0">
+        <Border Classes="card">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="section" Text="LAYERS" />
+              <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SelectionText}" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Elements}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="editor:SignElementItem">
+                  <editor:SignLayerRow Classes="{Binding Classes}" Command="{Binding SelectCommand}"
+                                       HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                    <Grid ColumnDefinitions="26,*,Auto,30">
+                      <TextBlock Classes="dialog-text kind" Text="{Binding Kind}" IsVisible="{Binding HasKind}" />
+                      <editor:SpriteThumbnail Sprite="{Binding Sprite}" Size="20" IsVisible="{Binding HasSprite}" />
+                      <TextBlock Grid.Column="1" Classes="dialog-text row" Text="{Binding Label}" />
+                      <TextBlock Grid.Column="2" Classes="dialog-text kind" Text="{Binding GroupLabel}" />
+                      <!-- The grip: drag it to move the layer (not the base). -->
+                      <StackPanel Grid.Column="3" Classes="layer-grip" IsVisible="{Binding CanMove}"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="3">
+                        <Border Classes="layer-grip-line" />
+                        <Border Classes="layer-grip-line" />
+                        <Border Classes="layer-grip-line" />
+                      </StackPanel>
+                    </Grid>
+                  </editor:SignLayerRow>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsTextSelected}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section" Text="TEXT" />
+            <TextBox Classes="clearButton" Text="{Binding SelectedText, Mode=TwoWay}" PlaceholderText="Text"
+                     MaxLength="48" />
+            <Grid Classes="property" ColumnDefinitions="96,*">
+              <TextBlock Classes="label" Text="Font" />
+              <ComboBox x:Name="FontChoice" Grid.Column="1" ItemsSource="{Binding FontOptions}"
+                        SelectedIndex="{Binding SelectedFontIndex, Mode=TwoWay}" />
+            </Grid>
+            <Grid Classes="property" ColumnDefinitions="96,*">
+              <TextBlock Classes="label" Text="Align" />
+              <ComboBox x:Name="AlignChoice" Grid.Column="1" ItemsSource="{Binding AlignOptions}"
+                        SelectedIndex="{Binding SelectedAlignIndex, Mode=TwoWay}" />
+            </Grid>
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto,Auto">
+              <TextBlock Classes="label" Text="Height" />
+              <Slider Grid.Column="1" Minimum="{Binding TextHeightMinimum}" Maximum="{Binding TextHeightMaximum}" SmallChange="1"
+                      Value="{Binding SelectedHeight, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedHeightInput, Mode=TwoWay}"
+                       MaxLength="8" />
+              <TextBlock Grid.Column="3" Classes="unit" Text="{Binding LengthUnit}" />
+            </Grid>
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto">
+              <TextBlock Classes="label" Text="Spacing" />
+              <Slider Grid.Column="1" Minimum="-20" Maximum="60" SmallChange="1"
+                      Value="{Binding SelectedSpacing, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedSpacingInput, Mode=TwoWay}"
+                       MaxLength="8" />
+            </Grid>
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto,Auto">
+              <TextBlock Classes="label" Text="Squeeze" />
+              <Slider Grid.Column="1" Minimum="40" Maximum="160" SmallChange="1"
+                      Value="{Binding SelectedSqueeze, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedSqueezeInput, Mode=TwoWay}"
+                       MaxLength="8" />
+              <TextBlock Grid.Column="3" Classes="unit" Text="%" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsSpriteSelected}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section" Text="SPRITE" />
+            <Grid Classes="property" ColumnDefinitions="96,*">
+              <TextBlock Classes="label" Text="Sprite" />
+              <ComboBox x:Name="SpriteChoice" Grid.Column="1" ItemsSource="{Binding SpriteOptions}"
+                        SelectedIndex="{Binding SelectedSpriteIndex, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="editor:SpriteOption">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <editor:SpriteThumbnail Sprite="{Binding Sprite}" Size="22" Margin="0 0 8 0" />
+                      <TextBlock Grid.Column="1" Classes="dialog-text row" Text="{Binding Name}" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.SelectionBoxItemTemplate>
+                  <DataTemplate x:DataType="editor:SpriteOption">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <editor:SpriteThumbnail Sprite="{Binding Sprite}" Size="20" Margin="0 0 8 0" />
+                      <TextBlock Grid.Column="1" Classes="dialog-text row" Text="{Binding Name}" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ComboBox.SelectionBoxItemTemplate>
+              </ComboBox>
+            </Grid>
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto,Auto" IsVisible="{Binding CanResize}">
+              <TextBlock Classes="label" Text="Size" />
+              <Slider Grid.Column="1" Minimum="{Binding SizeMinimum}" Maximum="{Binding SizeMaximum}" SmallChange="1"
+                      Value="{Binding SelectedSize, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedSizeInput, Mode=TwoWay}"
+                       MaxLength="8" />
+              <TextBlock Grid.Column="3" Classes="unit" Text="{Binding LengthUnit}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsRectSelected}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section" Text="BOX" />
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto,Auto">
+              <TextBlock Classes="label" Text="Width" />
+              <Slider Grid.Column="1" Minimum="{Binding BoxWidthMinimum}" Maximum="{Binding BoxWidthMaximum}" SmallChange="1"
+                      Value="{Binding SelectedBoxWidth, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedBoxWidthInput, Mode=TwoWay}"
+                       MaxLength="8" />
+              <TextBlock Grid.Column="3" Classes="unit" Text="{Binding LengthUnit}" />
+            </Grid>
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto,Auto">
+              <TextBlock Classes="label" Text="Height" />
+              <Slider Grid.Column="1" Minimum="{Binding BoxHeightMinimum}" Maximum="{Binding BoxHeightMaximum}" SmallChange="1"
+                      Value="{Binding SelectedBoxHeight, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedBoxHeightInput, Mode=TwoWay}"
+                       MaxLength="8" />
+              <TextBlock Grid.Column="3" Classes="unit" Text="{Binding LengthUnit}" />
+            </Grid>
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto,Auto">
+              <TextBlock Classes="label" Text="Corners" />
+              <Slider Grid.Column="1" Minimum="0" Maximum="{Binding RadiusMaximum}" SmallChange="1"
+                      Value="{Binding SelectedRadius, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedRadiusInput, Mode=TwoWay}"
+                       MaxLength="8" />
+              <TextBlock Grid.Column="3" Classes="unit" Text="{Binding LengthUnit}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding HasSelection}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="section" Text="LAYER" />
+            <StackPanel Spacing="6" IsVisible="{Binding IsColorable}">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="label" Text="Color" VerticalAlignment="Center" />
+                <!-- Sign-font text: back to the font's own ink (no color). -->
+                <Button Grid.Column="1" Classes="dialog-button" Command="{Binding FontInkCommand}"
+                        IsVisible="{Binding CanUseFontInk}">
+                  <TextBlock Classes="dialog-text" Text="Font ink" />
+                </Button>
+              </Grid>
+              <addons:ColorView Classes="sign-ink" Color="{Binding SelectedInk, Mode=TwoWay}"
+                                PaletteColors="{Binding InkSamples}" />
+            </StackPanel>
+            <Grid Classes="property" ColumnDefinitions="96,*,Auto,Auto" IsVisible="{Binding CanResize}">
+              <TextBlock Classes="label" Text="Rotation" />
+              <Slider Grid.Column="1" Minimum="0" Maximum="359" SmallChange="1"
+                      Value="{Binding SelectedRotation, Mode=TwoWay}" />
+              <TextBox Grid.Column="2" Classes="value-input" Text="{Binding SelectedRotationInput, Mode=TwoWay}"
+                       MaxLength="8" />
+              <TextBlock Grid.Column="3" Classes="unit" Text="deg" />
+            </Grid>
+            <Button Classes="dialog-button" Command="{Binding FlipCommand}" IsVisible="{Binding CanFlip}" 
+                    HorizontalAlignment="Center">
+              <TextBlock Classes="dialog-text" Text="Flip horizontally" />
+            </Button>
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanGroup}" HorizontalAlignment="Center">
+              <Button Classes="dialog-button" Command="{Binding GroupCommand}">
+                <TextBlock Classes="dialog-text" Text="Group" />
+              </Button>
+              <Button Classes="dialog-button" Command="{Binding UngroupCommand}">
+                <TextBlock Classes="dialog-text" Text="Ungroup" />
+              </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Button Classes="dialog-button" Command="{Binding DuplicateCommand}">
+                <TextBlock Classes="dialog-text" Text="Duplicate" />
+              </Button>
+              <Button Classes="dialog-button danger" Command="{Binding DeleteCommand}">
+                <TextBlock Classes="dialog-text" Text="Delete" />
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Actions -->
+    <Grid Grid.Row="2" Grid.Column="1" Margin="0 12 20 0">
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+        <Button Classes="dialog-button" Command="{Binding RevertCommand}">
+          <TextBlock Classes="dialog-text" Text="Revert" />
+        </Button>
+        <Button Classes="dialog-button" Command="{Binding CancelCommand}">
+          <TextBlock Classes="dialog-text" Text="Cancel" />
+        </Button>
+        <Button Classes="dialog-button primary" Command="{Binding ApplyCommand}" IsEnabled="{Binding CanApply}">
+          <TextBlock Classes="dialog-text" Text="Apply" />
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

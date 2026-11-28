@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SignRecipe name="SmallWarningSign2" width="445" height="220" source="WarningSigns/SmallWarningSign2.png">
+  <Image sprite="Bases/WhitePlate_Small" x="0" y="0" />
+  <Mask sprite="Bases/HeaderBand_Small_Mask" color="#9D201E" x="0" y="0" />
+  <Text font="SignBold" color="#FFFFFF" x="24" y="24" width="404" height="51" tracking="-0.0032">NO ACCESS</Text>
+  <Text font="SignBold" color="#000000" x="41" y="110" width="366" height="37" tracking="-0.0171">TRESPASSERS</Text>
+  <Text font="SignBold" color="#000000" x="34" y="164" width="380" height="37" tracking="-0.0079">WILL BE SHOT!</Text>
+</SignRecipe>

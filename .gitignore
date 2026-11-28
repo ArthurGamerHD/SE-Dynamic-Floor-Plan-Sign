@@ -7,3 +7,9 @@
 **/mdk.local.ini
 **/MDK/
 Archive.zip
+
+# Sign atlas sources: vanilla splits, intermediate sprites, fonts, comparisons (rebuilt locally; see Assets/SignAtlas/README.md)
+Assets/SignAtlas/Source/
+
+# Local Workshop publish settings (Tools/publish-workshop.sh)
+Tools/workshop.local.ini

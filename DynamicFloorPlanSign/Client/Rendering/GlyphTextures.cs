@@ -46,6 +46,13 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return EnsureSolid(NORMAL_GLOSS_FILE, 128, 128, 255, 200, SpaceEngineersTextureKind.NormalGloss, storageType);
         }
 
+        /// <summary>A solid ColorMetal texture of one color (0xRRGGBB, metalness 0): a warning sign layer's tint.</summary>
+        public static string SolidColorMetal(int rgb, Type storageType)
+        {
+            return EnsureSolid("SignTint_" + (rgb & 0xFFFFFF).ToString("X6") + "_cm.dds", (byte)(rgb >> 16),
+                (byte)(rgb >> 8), (byte)rgb, 0, SpaceEngineersTextureKind.ColorMetal, storageType);
+        }
+
         /// <summary>
         /// Returns the alphamask for <paramref name="bitmap"/> when it is ready. Otherwise starts (or joins) its
         /// background generation, calls <paramref name="onReady"/> on the main thread once it finishes, and
@@ -162,7 +169,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             }
         }
 
-        static byte[] Dilate(byte[] values, int width, int height, int radius)
+        public static byte[] Dilate(byte[] values, int width, int height, int radius)
         {
             if (radius <= 0)
                 return values;
@@ -200,7 +207,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return result;
         }
 
-        static byte[] ReadBitmapBytes(SignFontBitmap bitmap)
+        internal static byte[] ReadBitmapBytes(SignFontBitmap bitmap)
         {
             BinaryReader reader = bitmap.InMod
                 ? MyAPIGateway.Utilities.ReadBinaryFileInModLocation(bitmap.Path, bitmap.Font.ModItem)
