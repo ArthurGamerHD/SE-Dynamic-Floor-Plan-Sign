@@ -86,6 +86,8 @@ VERSION="$(grep -o '<Version>[^<]*</Version>' "$PROJECT_DIR/Directory.Build.prop
 
 if [ -z "$FOLDER" ]; then
   OUTPUT="$(ini_value "$PROJECT_DIR/mdk.local.ini" output mdk)"
+  # MDK's "auto" is its default output, the game's Mods folder.
+  [ "$OUTPUT" != auto ] || OUTPUT=""
   OUTPUT="${OUTPUT:-$HOME/.config/SpaceEngineers/Mods}"
   case "$OUTPUT" in /*) ;; *) OUTPUT="$PROJECT_DIR/$OUTPUT" ;; esac
   NAME="$(ini_value "$PROJECT_DIR/mdk.ini" pattern "mdk-branch:$BRANCH")"
