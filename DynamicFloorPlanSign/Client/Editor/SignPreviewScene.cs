@@ -47,6 +47,8 @@ namespace DynamicFloorPlanSign.Client.Editor
         bool _flat;
         byte[] _background;
         bool _captureRequested;
+        // Bumped whenever the frozen frame is dropped: a capture still painting for an older view is thrown away.
+        int _captureGeneration;
         bool _flatDirty;
         // The 3D view while in 2D, to return to.
         float _savedYaw, _savedPitch, _savedRoll, _savedZoom;
@@ -133,9 +135,7 @@ namespace DynamicFloorPlanSign.Client.Editor
                 _savedPan = _state.Pan;
             }
             _flat = flat;
-            _background = null;
-            _captureRequested = false;
-            _flatDirty = true;
+            DropBackground();
             if (flat)
             {
                 ResetView();
@@ -192,9 +192,10 @@ namespace DynamicFloorPlanSign.Client.Editor
                 _design.WorldMatrix = world;
                 // As the design, the picking and the projection: the face was found in this model's own space.
                 _sign.WorldMatrix = world;
+                // The camera is in grid axes, so the grid moving does not change the frozen 2D frame: it is kept.
+                // (Dropping it here re-took it on every network position update on dedicated servers, and each
+                // retake showed the bare sign for a frame: the design flickered.)
                 _framePending = true;
-                if (_flat)
-                    _background = null;
             }
             if (_renderer.Update(_state))
                 _framePending = true;
@@ -218,9 +219,12 @@ namespace DynamicFloorPlanSign.Client.Editor
                 // One frame of the bare sign, kept: wait until no older frame (with the design) is still painting.
                 if (_captureRequested || !_texture.IsIdle || _renderer.IsSceneLoading)
                     return;
+                int generation = _captureGeneration;
                 if (_texture.RequestCapture((canvas, completed) => _renderer.RequestRender(canvas, _state, completed),
                         pixels =>
                         {
+                            if (generation != _captureGeneration)
+                                return; // Taken for a view that has changed since: TickFlat asks again.
                             _background = pixels;
                             _captureRequested = false;
                             _flatDirty = true;
@@ -493,11 +497,15 @@ namespace DynamicFloorPlanSign.Client.Editor
         {
             _framePending = true;
             if (_flat)
-            {
-                _background = null;
-                _captureRequested = false;
-                _flatDirty = true;
-            }
+                DropBackground();
+        }
+
+        void DropBackground()
+        {
+            _background = null;
+            _captureRequested = false;
+            _captureGeneration++;
+            _flatDirty = true;
         }
 
         // ---- Picking -------------------------------------------------------------------------------------------------

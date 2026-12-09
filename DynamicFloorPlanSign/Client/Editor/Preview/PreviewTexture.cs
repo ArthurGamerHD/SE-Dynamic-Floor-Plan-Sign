@@ -87,8 +87,9 @@ namespace DynamicFloorPlanSign.Client.Editor.Preview
         }
 
         /// <summary>
-        /// Like <see cref="Request"/>, and hands a copy of the finished frame's pixels (RGBA, premultiplied) to
-        /// <paramref name="captured"/> on the game thread before it is shown: a frame to keep and paint over.
+        /// Like <see cref="Request"/>, and hands the finished frame's pixels (RGBA, premultiplied) to
+        /// <paramref name="captured"/> on the game thread: a frame to keep and paint over. It is never shown, so the
+        /// texture keeps the last frame until the one painted over it is ready.
         /// </summary>
         public bool RequestCapture(Func<PixelCanvas, Action<Exception>, bool> start, Action<byte[]> captured)
         {
@@ -136,7 +137,11 @@ namespace DynamicFloorPlanSign.Client.Editor.Preview
             {
                 var copy = new byte[pixels.Length];
                 Buffer.BlockCopy(pixels, 0, copy, 0, pixels.Length);
+                _pending--;
+                // Not uploaded: the bare frame would show for a moment before the design is painted over it.
+                _spare = pixels;
                 capture(copy);
+                return;
             }
 
             _pending--;
