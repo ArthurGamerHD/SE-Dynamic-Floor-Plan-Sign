@@ -15,30 +15,31 @@ namespace DynamicFloorPlanSign
 
             var owners = block.CubeGrid.BigOwners;
             if (owners == null || owners.Count == 0)
-                return false;
+            {
+                // Unowned grid (e.g. no terminal block): fall back to whoever placed the sign (its PCU owner).
+                return block.BuiltBy != 0L && IsOwnerOrFactionMember(block.BuiltBy, identityId);
+            }
 
             for (int i = 0; i < owners.Count; i++)
             {
-                if (owners[i] == identityId)
+                if (IsOwnerOrFactionMember(owners[i], identityId))
                     return true;
             }
+
+            return false;
+        }
+
+        static bool IsOwnerOrFactionMember(long ownerId, long identityId)
+        {
+            if (ownerId == identityId)
+                return true;
 
             if (MyAPIGateway.Session == null || MyAPIGateway.Session.Factions == null)
                 return false;
 
             IMyFaction playerFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(identityId);
-            if (playerFaction == null)
-                return false;
-
-            long playerFactionId = playerFaction.FactionId;
-            for (int i = 0; i < owners.Count; i++)
-            {
-                IMyFaction ownerFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(owners[i]);
-                if (ownerFaction != null && ownerFaction.FactionId == playerFactionId)
-                    return true;
-            }
-
-            return false;
+            IMyFaction ownerFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(ownerId);
+            return playerFaction != null && ownerFaction != null && ownerFaction.FactionId == playerFaction.FactionId;
         }
 
         static long GetLocalIdentityId()
