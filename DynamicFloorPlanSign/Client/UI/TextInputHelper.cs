@@ -16,9 +16,10 @@ using IMyTextSurface = Sandbox.ModAPI.Ingame.IMyTextSurface;
 
 namespace DynamicFloorPlanSign.Client.UI
 {
-    // Text input helper, cloned from my LCD mod https://github.com/ArthurGamerHD/Arthur-s-Lcd-Mod/blob/main/Arthur-s-Lcd-Mod/Client/Helpers/TextInputHelper.cs
+    // Text input helper, cloned from my LCD mod https://github.com/ArthurGamerHD/Arthur-s-Lcd-Mod/blob/master/Arthur-s-Lcd-Mod/Client/Helpers/TextInputHelper.cs
     internal static class TextInputHelper
     {
+        //todo: Migrate this helper to acrux
         static bool _wasOpened;
 
         static readonly MyDefinitionId CockpitId =
