@@ -9,9 +9,8 @@ using VRage.Utils;
 namespace DynamicFloorPlanSign.Client.Editor
 {
     /// <summary>
-    /// This mod's connection to the Acrux UI mod, which draws the editor. Optional: without Acrux UI in the world the
-    /// sign keeps the LCD text editor. No Acrux type may be touched before <see cref="IsReady"/>: mods load in any
-    /// order, so the toolkit may announce itself after this mod's LoadData.
+    /// This mod's connection to the Acrux UI mod, which draws the editor. No Acrux type may be touched before
+    /// <see cref="IsReady"/>: mods load in any order, so the toolkit may announce itself after this mod's LoadData.
     /// </summary>
     internal static class SignEditorUi
     {

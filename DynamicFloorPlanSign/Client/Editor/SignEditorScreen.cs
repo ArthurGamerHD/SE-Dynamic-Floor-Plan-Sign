@@ -4,6 +4,7 @@ using Acrux.Controls;
 using Acrux.Core;
 using Acrux.Core.Input;
 using Acrux.Core.Invalidation;
+using Acrux.Dialogs;
 using Acrux.ScreenSpace;
 using Acrux.Styling;
 using DynamicFloorPlanSign.Client.Editor.Preview;
@@ -163,7 +164,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             if (input == null || _tree == null)
                 return;
             // The text screen (Import / Export) is in front: its keys are not the editor's.
-            if (Client.UI.TextInputHelper.IsOpen)
+            if (NativeDialogs.IsNativeTextBoxOpen)
                 return;
 
             if (input.IsNewKeyPressed(MyKeys.Escape))
@@ -345,13 +346,14 @@ namespace DynamicFloorPlanSign.Client.Editor
         static void ImportExport(SignEditorViewModel model)
         {
             string exported = model.ExportText();
-            Client.UI.TextInputHelper.SpawnForLocalPlayer("Sign design", delegate(string text)
+            NativeDialogs.OpenNativeTextBox("Sign design", "Ctrl+C to export. Paste a design (Ctrl+V) and close to import.",
+                exported, delegate(string text)
             {
                 if (text == null || string.Equals(text.Trim(), exported.Trim(), StringComparison.Ordinal))
                     return;
                 if (!model.Import(text))
                     DynamicFloorPlanSignSession.Notify("The text is not a design (or label) for this sign.", MyFontEnum.Red);
-            }, exported, "Ctrl+C to export. Paste a design (Ctrl+V) and close to import.");
+            });
         }
 
         bool CloseDropDowns()

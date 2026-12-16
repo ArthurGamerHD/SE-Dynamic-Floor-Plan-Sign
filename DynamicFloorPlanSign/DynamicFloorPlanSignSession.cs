@@ -4,7 +4,6 @@ using Adk.Utils;
 using DynamicFloorPlanSign.Client.Editor;
 using DynamicFloorPlanSign.Client.Editor.Preview;
 using DynamicFloorPlanSign.Client.Rendering;
-using DynamicFloorPlanSign.Client.UI;
 using DynamicFloorPlanSign.Common.Fonts;
 using DynamicFloorPlanSign.Common.Warning;
 using Generated;
@@ -124,7 +123,6 @@ namespace DynamicFloorPlanSign
 
         protected override void UnloadData()
         {
-            TextInputHelper.Shutdown();
             SignEditorUi.Disconnect();
             Client.Editor.SignAtlasPixels.Clear();
             Client.Editor.SpriteNames.Clear();

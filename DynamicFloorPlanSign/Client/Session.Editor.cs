@@ -1,6 +1,5 @@
 using System;
 using DynamicFloorPlanSign.Client.Editor;
-using DynamicFloorPlanSign.Client.UI;
 using DynamicFloorPlanSign.Common;
 using DynamicFloorPlanSign.Common.Networking;
 using Sandbox.Game.Entities;
@@ -55,35 +54,12 @@ namespace DynamicFloorPlanSign
             long gridId = block.CubeGrid.EntityId;
             Vector3I position = block.Position;
 
-            // The design editor needs the Acrux UI mod; without it a floor plan sign falls back to the LCD editor and
-            // its classic label.
-            if (SignEditorUi.IsReady)
+            if (!SignEditorUi.IsReady)
             {
-                new SignEditorScreen(block, delegate(string edited) { SubmitText(gridId, position, edited); }).Open();
+                Notify("The sign editor needs the Acrux UI mod.", MyFontEnum.Red);
                 return;
             }
-            WarningSignInfo face = FaceInfo(block);
-            if (face == null || !face.IsFloorPlan)
-            {
-                Notify("Editing warning signs needs the Acrux UI mod in this world.", MyFontEnum.Red);
-                return;
-            }
-
-            WarningDesignXml design = ParseFor(face, GetCurrentLabel(block));
-            string classic = ClassicLabels.ToClassic(design);
-            string hint = "A-Z, spaces, | / \\ + - = _ < >, [font=\"name\"]...[/font]; max " + SignTextRules.MAX_LINE_LENGTH +
-                          " chars/line, 2 lines";
-            if (classic == null)
-            {
-                classic = ClassicLabels.PlainText(design);
-                hint = "This sign has a design made in the editor; saving here replaces it. " + hint;
-            }
-
-            TextInputHelper.SpawnForLocalPlayer(
-                "Floor Plan Sign editor",
-                delegate(string entered) { SubmitText(gridId, position, entered); },
-                classic,
-                hint);
+            new SignEditorScreen(block, delegate(string edited) { SubmitText(gridId, position, edited); }).Open();
         }
 
         void OnMessageEntered(string messageText, ref bool sendToOthers)
