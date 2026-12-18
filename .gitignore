@@ -13,3 +13,8 @@ Assets/SignAtlas/Source/
 
 # Local Workshop publish settings (Tools/publish-workshop.sh)
 Tools/workshop.local.ini
+
+# Machine-local agent settings (see AGENTS.md)
+Agents.local.md
+acrux-ui.local
+avalonia-source.local

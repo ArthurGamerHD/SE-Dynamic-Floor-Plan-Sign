@@ -5,6 +5,7 @@ using Acrux.Core;
 using Acrux.Core.Input;
 using Acrux.Core.Invalidation;
 using Acrux.Dialogs;
+using Acrux.Extensions.SpaceEngineers;
 using Acrux.ScreenSpace;
 using Acrux.Styling;
 using DynamicFloorPlanSign.Client.Editor.Preview;
@@ -73,7 +74,7 @@ namespace DynamicFloorPlanSign.Client.Editor
 
             OpenEditor();
             _view.DataContext = _model;
-            _view.CloseOnEscape = false;
+            SpaceEngineersWindow.SetCloseOnEscape(_view, false);
             _view.Platform = HostedWindowPlatform.Instance;
             _view.HorizontalAlignment = HorizontalAlignment.Center;
             _view.VerticalAlignment = VerticalAlignment.Center;
@@ -135,7 +136,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             _model.Closed += Close;
 
             _tree = _gui.CreateVisualTree(_view);
-            _view.Open();
+            _view.Show();
             Layout();
         }
 
@@ -362,9 +363,9 @@ namespace DynamicFloorPlanSign.Client.Editor
             ComboBox[] choices = _dropDowns;
             for (int i = 0; i < choices.Length; i++)
             {
-                if (choices[i] == null || !choices[i].IsOpen)
+                if (choices[i] == null || !choices[i].IsDropDownOpen)
                     continue;
-                choices[i].Close();
+                choices[i].IsDropDownOpen = false;
                 closed = true;
             }
             return closed;
