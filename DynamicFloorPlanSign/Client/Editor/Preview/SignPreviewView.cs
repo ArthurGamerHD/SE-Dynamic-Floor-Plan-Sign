@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Acrux.Core;
+using Acrux.Core.Input;
 using Acrux.Core.Invalidation;
 using Acrux.Rendering;
 using VRage.Game.ModAPI;
@@ -21,6 +22,7 @@ namespace DynamicFloorPlanSign.Client.Editor.Preview
         readonly List<Color> _outlineColors = new List<Color>();
         readonly List<float> _outlineWidths = new List<float>();
         Vector2 _lastSecondary;
+        bool _pointerDown;
         Vector2 _lastMiddle;
 
         public IMyGeneratedTexture Texture { get; set; }
@@ -126,14 +128,21 @@ namespace DynamicFloorPlanSign.Client.Editor.Preview
             context.DrawTexture(Bar, bar, color, (float)Math.Atan2(delta.Y, delta.X));
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
+            _pointerDown = true;
             if (Pressed != null)
                 Pressed(ToCanvas(point));
         }
 
-        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        protected override void OnPointerMoved(PointerEventArgs e)
         {
+            if (e.Source != this || !e.Properties.IsLeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             if (IsPressed && Dragged != null)
                 Dragged(ToCanvas(point));
         }
@@ -144,14 +153,21 @@ namespace DynamicFloorPlanSign.Client.Editor.Preview
                 Hovered(ToCanvas(point));
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
+            _pointerDown = false;
             if (Released != null)
                 Released();
         }
 
-        internal override void PointerCaptureLost()
+        protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
         {
+            // Also raised after every release: only a press that ended without one (the view left the tree).
+            if (!_pointerDown)
+                return;
+            _pointerDown = false;
             if (Released != null)
                 Released();
             if (Hovered != null)

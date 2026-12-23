@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Acrux.Core;
+using Acrux.Core.Input;
 using Acrux.Layout;
 using Acrux.Styling;
 using VRageMath;
@@ -21,9 +22,10 @@ namespace DynamicFloorPlanSign.Client.Editor
         const float ROW_SPACING = 4f;
 
         bool _dragging;
-        // How far the pointer moved since the press. Summed from the moves' deltas: the points come in the row's
-        // own space, which the drag's translation moves along with the pointer.
+        // How far the pointer moved since the press. Summed from the moves' deltas, taken in the parent's space:
+        // the row's own space moves along with the drag's translation.
         float _offsetY;
+        Vector2 _lastPoint;
 
         SignElementItem Item
         {
@@ -36,34 +38,44 @@ namespace DynamicFloorPlanSign.Client.Editor
             PseudoClasses.Set(":dragging", _dragging);
         }
 
-        internal override void PointerPressed(Vector2 point)
+        protected override void OnPointerPressed(PointerPressedEventArgs e)
         {
+            if (e.Source != this || e.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed)
+                return;
+            Vector2 point = e.GetPosition(this) + Bounds.Position;
             SignElementItem item = Item;
             _dragging = item != null && item.CanMove && point.X >= Bounds.Right - HANDLE_WIDTH;
             _offsetY = 0f;
+            _lastPoint = e.GetPosition(Parent);
             if (_dragging)
                 UpdatePseudoClasses();
             else
-                base.PointerPressed(point);
+                base.OnPointerPressed(e);
         }
 
-        internal override void PointerMoved(Vector2 point, Vector2 delta)
+        protected override void OnPointerMoved(PointerEventArgs e)
         {
+            if (e.Source != this || !e.Properties.IsLeftButtonPressed)
+                return;
             if (!_dragging)
             {
-                base.PointerMoved(point, delta);
+                base.OnPointerMoved(e);
                 return;
             }
-            _offsetY += delta.Y;
+            Vector2 current = e.GetPosition(Parent);
+            _offsetY += current.Y - _lastPoint.Y;
+            _lastPoint = current;
             RenderTransform = new TranslateTransform(0f, _offsetY);
             ShiftSiblings(DropRows());
         }
 
-        internal override void PointerReleased(Vector2 point, bool clicked)
+        protected override void OnPointerReleased(PointerReleasedEventArgs e)
         {
+            if (e.Source != this || e.InitialPressMouseButton != MouseButton.Left)
+                return;
             if (!_dragging)
             {
-                base.PointerReleased(point, clicked);
+                base.OnPointerReleased(e);
                 return;
             }
             _dragging = false;
@@ -74,6 +86,13 @@ namespace DynamicFloorPlanSign.Client.Editor
             SignElementItem item = Item;
             if (item != null && item.Move != null && rows != 0)
                 item.Move(rows);
+        }
+
+        // Button clicks on release, before OnPointerReleased: no click for a drag by the handle.
+        protected override void OnClick()
+        {
+            if (!_dragging)
+                base.OnClick();
         }
 
         float Pitch
