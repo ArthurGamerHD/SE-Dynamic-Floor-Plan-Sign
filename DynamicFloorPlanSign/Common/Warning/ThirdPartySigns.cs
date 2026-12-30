@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Xml.Serialization;
 using Adk.Utils;
+using DynamicFloorPlanSign.Common.Fonts;
 using Sandbox.Definitions;
 using Sandbox.ModAPI;
 using VRage.Game;
@@ -13,11 +14,41 @@ using VRageMath;
 
 namespace DynamicFloorPlanSign.Common.Warning
 {
-    /// <summary>What a mod ships as Data/DynamicSigns.xml to have its sign blocks edited. Public for XmlSerializer.</summary>
+    /// <summary>
+    /// What a mod ships as Data/DynamicSigns.xml: its sign blocks to be edited, and fonts and sprites for the editor of
+    /// every sign. Public for XmlSerializer.
+    /// </summary>
     [XmlRoot("DynamicSigns")]
     public class DynamicSignsXml
     {
+        [XmlElement("Font")] public List<DynamicFontXml> Fonts = new List<DynamicFontXml>();
+        [XmlElement("Sprite")] public List<DynamicSpriteXml> Sprites = new List<DynamicSpriteXml>();
         [XmlElement("Sign")] public List<DynamicSignXml> Signs = new List<DynamicSignXml>();
+    }
+
+    /// <summary>A bitmap font in the game's own format, for the text of every sign.</summary>
+    public class DynamicFontXml
+    {
+        /// <summary>The font's XML in the mod, next to its bitmaps.</summary>
+        [XmlAttribute("path")] public string Path;
+        /// <summary>The Workshop id of the mod the font is in, when it is another one; it must be in the world.</summary>
+        [XmlAttribute("mod")] public string Mod;
+        /// <summary>Which font a character that several have comes from: the lowest one's.</summary>
+        [XmlAttribute("priority")] public int Priority;
+        /// <summary>Pixels to thicken the strokes by, 0 to 8: thin ones vanish at a distance.</summary>
+        [XmlAttribute("maskDilation")] public int MaskDilation;
+        /// <summary>The characters to take, hex code points and ranges ("3130-318F,AC00-D7A3"); all by default.</summary>
+        [XmlAttribute("characters")] public string Characters;
+
+        public bool ShouldSerializePriority()
+        {
+            return Priority != 0;
+        }
+
+        public bool ShouldSerializeMaskDilation()
+        {
+            return MaskDilation != 0;
+        }
     }
 
     /// <summary>One sign block of another mod.</summary>
@@ -51,8 +82,8 @@ namespace DynamicFloorPlanSign.Common.Warning
     }
 
     /// <summary>
-    /// The sign blocks of the world's other mods: every mod's Data/DynamicSigns.xml, in load order (a later mod
-    /// replaces an earlier one's block). Every machine has the same mods, so each reads them for itself.
+    /// What the world's other mods add: every mod's Data/DynamicSigns.xml, in load order (a later mod replaces an
+    /// earlier one's block; the first sprite of a name stays). Every machine has the same mods, so each reads them for itself.
     /// </summary>
     internal static class ThirdPartySigns
     {
@@ -119,6 +150,8 @@ namespace DynamicFloorPlanSign.Common.Warning
             DynamicSignsXml file = ReadFile(mod);
             if (file == null)
                 return;
+            // Before the signs: their designs may use them.
+            int fonts = AddFonts(file, mod), sprites = AddSprites(file, mod);
             CompleteSigns(file, mod);
             int added = 0;
             foreach (DynamicSignXml sign in file.Signs)
@@ -133,7 +166,80 @@ namespace DynamicFloorPlanSign.Common.Warning
                 WarningSignCatalog.AddThirdParty(info);
                 added++;
             }
-            LogHelper.LogInfo(FILE + " of mod " + mod.Name + ": " + added + " signs");
+            LogHelper.LogInfo(FILE + " of mod " + mod.Name + ": " + added + " signs, " + fonts + " fonts, " + sprites + " sprites");
+        }
+
+        static int AddFonts(DynamicSignsXml file, MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            int added = 0;
+            foreach (DynamicFontXml font in file.Fonts)
+            {
+                string problem = null;
+                MyObjectBuilder_Checkpoint.ModItem source = mod;
+                // As a script would register it: the same font registered again replaces the first one.
+                string path = font.Path == null ? string.Empty : font.Path.Trim().Replace('/', '\\');
+                if (path.Length == 0)
+                    problem = "no path";
+                else if (!string.IsNullOrWhiteSpace(font.Mod) && !TryFindMod(font.Mod.Trim(), out source))
+                    problem = "mod " + font.Mod.Trim() + " is not in this world";
+                else if (!MyAPIGateway.Utilities.FileExistsInModLocation(path, source))
+                    problem = "the mod has no file " + path;
+                if (problem == null && SignFonts.AddFont(font.Priority, path, font.MaskDilation, font.Characters, source, out problem))
+                    added++;
+                else
+                    Skipped("font", path, problem, mod);
+            }
+            return added;
+        }
+
+        static int AddSprites(DynamicSignsXml file, MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            int added = 0;
+            foreach (DynamicSpriteXml sprite in file.Sprites)
+            {
+                string problem;
+                try
+                {
+                    if (ModSprites.Add(sprite, mod, out problem))
+                    {
+                        added++;
+                        continue;
+                    }
+                }
+                catch (Exception e)
+                {
+                    problem = e.Message;
+                }
+                Skipped("sprite", sprite.Name, problem, mod);
+            }
+            return added;
+        }
+
+        static bool TryFindMod(string id, out MyObjectBuilder_Checkpoint.ModItem found)
+        {
+            foreach (MyObjectBuilder_Checkpoint.ModItem mod in MyAPIGateway.Session.Mods)
+            {
+                if (mod.PublishedFileId == 0 || mod.PublishedFileId.ToString() != id)
+                    continue;
+                found = mod;
+                return true;
+            }
+            found = default(MyObjectBuilder_Checkpoint.ModItem);
+            return false;
+        }
+
+        static void Skipped(string what, string name, string problem, MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            string message = "The " + what + " \"" + name + "\" in " + FILE + " of " + mod.Name + " was skipped: " + problem.TrimEnd('.') + ".";
+            LogHelper.Log(MyLogSeverity.Error, message);
+            if (IsAuthor(mod))
+                Notices.Add(message);
+        }
+
+        // Players of a published mod can do nothing about its mistakes.
+        static bool IsAuthor(MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            return mod.PublishedFileId == 0 && !MyAPIGateway.Utilities.IsDedicated;
         }
 
         public static bool IsComplete(DynamicSignXml sign)
@@ -174,8 +280,7 @@ namespace DynamicFloorPlanSign.Common.Warning
             if (completed.Count == 0 && failed.Count == 0)
                 return;
 
-            // Players of a published mod can do nothing about it.
-            bool author = mod.PublishedFileId == 0 && !MyAPIGateway.Utilities.IsDedicated;
+            bool author = IsAuthor(mod);
             string warning = string.Empty;
             if (completed.Count > 0)
             {

@@ -105,6 +105,8 @@ namespace DynamicFloorPlanSign.Client.Editor
             // A floor plan's frame last, so a deleted frame can still be picked again as an icon.
             if (info.IsFloorPlan)
                 AddSprites(_icons, _iconNames, SignSpriteKind.Mask, "FloorPlan/");
+            // Other mods' last, color ones too: picking one makes the icon an image.
+            AddSprites(_icons, _iconNames, SignAtlasMap.ModSpriteNames());
             AddSprites(_images, _imageNames, SignSpriteKind.Color, "FloorPlan/");
             AddSprites(_images, _imageNames, SignSpriteKind.Color, "Bases/");
 
@@ -160,7 +162,11 @@ namespace DynamicFloorPlanSign.Client.Editor
 
         static void AddSprites(List<string> values, List<SpriteOption> names, SignSpriteKind kind, string prefix)
         {
-            List<string> sprites = SignAtlasMap.SpriteNames(kind, prefix);
+            AddSprites(values, names, SignAtlasMap.SpriteNames(kind, prefix));
+        }
+
+        static void AddSprites(List<string> values, List<SpriteOption> names, List<string> sprites)
+        {
             sprites.Sort((a, b) => string.Compare(SpriteNames.Of(a), SpriteNames.Of(b), StringComparison.CurrentCultureIgnoreCase));
             foreach (string sprite in sprites)
             {
@@ -384,13 +390,18 @@ namespace DynamicFloorPlanSign.Client.Editor
                     return;
                 float cx, cy;
                 Center(_primary, out cx, out cy);
-                if (mask != null)
+                SignSprite info;
+                SignAtlasMap.TryGetSprite(sprite, out info);
+                if (info != null && mask != null && info.Kind == SignSpriteKind.Color)
+                    Replace(mask, new WarningImageLayerXml { Sprite = sprite });
+                else if (info != null && image != null && info.Kind == SignSpriteKind.Mask)
+                    Replace(image, new WarningMaskLayerXml { Sprite = sprite, Color = DEFAULT_COLOR });
+                else if (mask != null)
                     mask.Sprite = sprite;
                 else
                     image.Sprite = sprite;
                 // The new sprite at its own proportions, as big as the old one was wide.
-                SignSprite info;
-                if (SignAtlasMap.TryGetSprite(sprite, out info) && _primary.Width > 0)
+                if (info != null && _primary.Width > 0)
                 {
                     _primary.Height = Math.Max(1, (int)Math.Round(_primary.Width * (float)info.Height / info.Width));
                 }
@@ -1040,8 +1051,9 @@ namespace DynamicFloorPlanSign.Client.Editor
                     }
                     else
                     {
-                        _spriteValues = mask != null ? _icons : _images;
-                        SpriteOptions = mask != null ? _iconNames : _imageNames;
+                        bool icon = mask != null || _icons.Contains(image.Sprite);
+                        _spriteValues = icon ? _icons : _images;
+                        SpriteOptions = icon ? _iconNames : _imageNames;
                     }
                     SelectedSpriteIndex = Math.Max(0, _spriteValues.IndexOf(mask != null ? mask.Sprite : image.Sprite));
                     float w, h;
@@ -1088,6 +1100,23 @@ namespace DynamicFloorPlanSign.Client.Editor
                 rect.Color = color;
         }
 
+
+        // Puts a layer of another type in the primary layer's place: a sprite's kind is the layer's type.
+        void Replace(WarningLayerXml old, WarningLayerXml layer)
+        {
+            layer.X = old.X;
+            layer.Y = old.Y;
+            layer.Width = old.Width;
+            layer.Height = old.Height;
+            layer.Rotation = old.Rotation;
+            layer.Group = old.Group;
+            layer.FlipX = old.FlipX;
+            _layers[_layers.IndexOf(old)] = layer;
+            int selected = _selection.IndexOf(old);
+            if (selected >= 0)
+                _selection[selected] = layer;
+            _primary = layer;
+        }
 
         // ---- Geometry ------------------------------------------------------------------------------------------------
 

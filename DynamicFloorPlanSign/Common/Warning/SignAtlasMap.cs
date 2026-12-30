@@ -65,6 +65,19 @@ namespace DynamicFloorPlanSign.Common.Warning
         public SignSpriteKind Kind;
         public int X, Y, Width, Height;
 
+        /// <summary>The texture of another mod it lies in; null in the sign atlas.</summary>
+        public SignSpriteTexture Texture;
+
+        public int TextureWidth
+        {
+            get { return Texture != null ? Texture.Width : SignAtlasMap.Width; }
+        }
+
+        public int TextureHeight
+        {
+            get { return Texture != null ? Texture.Height : SignAtlasMap.Height; }
+        }
+
         /// <summary>The sprite cut in COVER_CELLS x COVER_CELLS cells.</summary>
         public const int COVER_CELLS = 16;
 
@@ -110,7 +123,8 @@ namespace DynamicFloorPlanSign.Common.Warning
 
     /// <summary>
     /// The sign atlas the mod ships (Textures/SignAtlas/SignAtlas_cm.dds, _alphamask.dds) and its map: every sprite
-    /// and font glyph by name. Loaded on every machine: the server validates designs against it.
+    /// and font glyph by name, and the sprites other mods add to them. Loaded on every machine: the server validates
+    /// designs against it.
     /// </summary>
     internal static class SignAtlasMap
     {
@@ -123,6 +137,7 @@ namespace DynamicFloorPlanSign.Common.Warning
 
         static readonly Dictionary<string, SignSprite> Sprites = new Dictionary<string, SignSprite>(StringComparer.Ordinal);
         static readonly Dictionary<string, SignAtlasFont> Fonts = new Dictionary<string, SignAtlasFont>(StringComparer.Ordinal);
+        static readonly Dictionary<string, SignSpriteTexture> Textures = new Dictionary<string, SignSpriteTexture>(StringComparer.Ordinal);
         static MyObjectBuilder_Checkpoint.ModItem _mod;
 
         public static bool IsLoaded { get; private set; }
@@ -140,6 +155,7 @@ namespace DynamicFloorPlanSign.Common.Warning
             _mod = mod;
             Sprites.Clear();
             Fonts.Clear();
+            Textures.Clear();
             IsLoaded = false;
             string xml;
             using (TextReader reader = MyAPIGateway.Utilities.ReadFileInModLocation(MAP_PATH, mod))
@@ -181,6 +197,7 @@ namespace DynamicFloorPlanSign.Common.Warning
         {
             Sprites.Clear();
             Fonts.Clear();
+            Textures.Clear();
             IsLoaded = false;
         }
 
@@ -188,7 +205,7 @@ namespace DynamicFloorPlanSign.Common.Warning
         public static SignSprite SpriteAt(float x, float y)
         {
             foreach (SignSprite sprite in Sprites.Values)
-                if (x >= sprite.X && x <= sprite.X + sprite.Width && y >= sprite.Y && y <= sprite.Y + sprite.Height)
+                if (sprite.Texture == null && x >= sprite.X && x <= sprite.X + sprite.Width && y >= sprite.Y && y <= sprite.Y + sprite.Height)
                     return sprite;
             return null;
         }
@@ -205,13 +222,47 @@ namespace DynamicFloorPlanSign.Common.Warning
             return name != null && Fonts.TryGetValue(name, out font);
         }
 
-        /// <summary>Every sprite name, sorted: the editor's pickers.</summary>
+        public static bool TryGetTexture(string key, out SignSpriteTexture texture)
+        {
+            return Textures.TryGetValue(key, out texture);
+        }
+
+        public static void AddModSprite(SignSprite sprite)
+        {
+            Sprites[sprite.Name] = sprite;
+            Textures[sprite.Texture.Key] = sprite.Texture;
+        }
+
+        /// <summary>Whether a sprite draws the texture's colors, not only its shape.</summary>
+        public static bool HasColorSprite(SignSpriteTexture texture)
+        {
+            foreach (SignSprite sprite in Sprites.Values)
+            {
+                if (sprite.Texture == texture && sprite.Kind == SignSpriteKind.Color)
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>The names of the sprites other mods add.</summary>
+        public static List<string> ModSpriteNames()
+        {
+            var names = new List<string>();
+            foreach (KeyValuePair<string, SignSprite> pair in Sprites)
+            {
+                if (pair.Value.Texture != null)
+                    names.Add(pair.Key);
+            }
+            return names;
+        }
+
+        /// <summary>The atlas's sprite names, sorted: the editor's pickers.</summary>
         public static List<string> SpriteNames(SignSpriteKind kind, string folderPrefix)
         {
             var names = new List<string>();
             foreach (KeyValuePair<string, SignSprite> pair in Sprites)
             {
-                if (pair.Value.Kind == kind && (folderPrefix == null || pair.Key.StartsWith(folderPrefix, StringComparison.Ordinal)))
+                if (pair.Value.Texture == null && pair.Value.Kind == kind && (folderPrefix == null || pair.Key.StartsWith(folderPrefix, StringComparison.Ordinal)))
                     names.Add(pair.Key);
             }
             names.Sort(StringComparer.Ordinal);

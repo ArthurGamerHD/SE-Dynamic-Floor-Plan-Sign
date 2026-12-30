@@ -4,6 +4,7 @@ using System.IO;
 using Adk.Image;
 using Adk.Image.Dds;
 using DynamicFloorPlanSign.Client.Rendering;
+using DynamicFloorPlanSign.Common;
 using DynamicFloorPlanSign.Common.Fonts;
 using DynamicFloorPlanSign.Common.Warning;
 using Sandbox.ModAPI;
@@ -15,8 +16,8 @@ namespace DynamicFloorPlanSign.Client.Editor
     /// <summary>
     /// A texture a sign samples, as pixels for the editor's previews: straight RGBA (not premultiplied), decoded once
     /// per session on a background thread. The sign atlas (its colors with its alphamask's coverage as alpha), the
-    /// vanilla WarningSignsEaster atlas the native letters come from (likewise), and sign font pages (white, their
-    /// generated coverage as alpha). <see cref="TryGet"/> calls back on the game thread when one is ready.
+    /// vanilla WarningSignsEaster atlas the native letters come from (likewise), sign font pages (white, their
+    /// generated coverage as alpha), and mod sprites' pictures. <see cref="TryGet"/> calls back on the game thread when one is ready.
     /// </summary>
     internal sealed class SignAtlasPixels
     {
@@ -55,16 +56,20 @@ namespace DynamicFloorPlanSign.Client.Editor
             return TryGet(VANILLA, DecodeVanilla, onReady, out pixels);
         }
 
-        /// <summary>A sign font page's coverage.</summary>
-        public static bool TryGetPage(SignFontBitmap page, Action onReady, out SignAtlasPixels pixels)
+        /// <summary>A sign font page's coverage, or a mod sprite's picture.</summary>
+        public static bool TryGetPage(SignPage page, Action onReady, out SignAtlasPixels pixels)
         {
-            var source = new FontPageMask(page);
+            var sprite = page as SignSpriteTexture;
+            if (sprite != null)
+                return TryGet(PageKey(page), () => DecodeSprite(sprite), onReady, out pixels);
+            var source = new FontPageMask((SignFontBitmap)page);
             return TryGet(PageKey(page), () => DecodeCoverage(source), onReady, out pixels);
         }
 
-        static string PageKey(SignFontBitmap page)
+        static string PageKey(SignPage page)
         {
-            return "page:" + new FontPageMask(page).Key;
+            var font = page as SignFontBitmap;
+            return "page:" + (font != null ? new FontPageMask(font).Key : page.Key);
         }
 
         /// <summary>True once a texture's decoding has failed (it stays unavailable for the session).</summary>
@@ -78,7 +83,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             get { return Failed(VANILLA); }
         }
 
-        public static bool PageFailed(SignFontBitmap page)
+        public static bool PageFailed(SignPage page)
         {
             return Failed(PageKey(page));
         }
@@ -175,6 +180,12 @@ namespace DynamicFloorPlanSign.Client.Editor
             return new SignAtlasPixels(rgba, color.Width, color.Height);
         }
 
+        static SignAtlasPixels DecodeSprite(SignSpriteTexture sprite)
+        {
+            RawRgbaBitmap bitmap = SpritePixels.Load(sprite);
+            return new SignAtlasPixels(bitmap.Pixels, bitmap.Width, bitmap.Height);
+        }
+
         static SignAtlasPixels DecodeCoverage(MaskSource source)
         {
             int width, height;
@@ -255,9 +266,9 @@ namespace DynamicFloorPlanSign.Client.Editor
 
         readonly SignAtlasPixels _atlas;
         readonly SignAtlasPixels _vanilla;
-        readonly Dictionary<SignFontBitmap, SignAtlasPixels> _pages;
+        readonly Dictionary<SignPage, SignAtlasPixels> _pages;
 
-        SignPixelSampler(SignAtlasPixels atlas, SignAtlasPixels vanilla, Dictionary<SignFontBitmap, SignAtlasPixels> pages)
+        SignPixelSampler(SignAtlasPixels atlas, SignAtlasPixels vanilla, Dictionary<SignPage, SignAtlasPixels> pages)
         {
             _atlas = atlas;
             _vanilla = vanilla;
@@ -272,7 +283,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         {
             sampler = null;
             bool atlasNeeded = false, vanillaNeeded = false;
-            var pages = new Dictionary<SignFontBitmap, SignAtlasPixels>();
+            var pages = new Dictionary<SignPage, SignAtlasPixels>();
             bool pending = false;
             for (int i = 0; quads != null && i < quads.Count; i++)
             {

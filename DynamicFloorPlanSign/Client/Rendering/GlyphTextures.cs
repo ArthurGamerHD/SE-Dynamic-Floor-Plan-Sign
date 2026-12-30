@@ -4,6 +4,7 @@ using System.IO;
 using Adk.Image;
 using Adk.Image.Dds;
 using Adk.Utils;
+using DynamicFloorPlanSign.Common;
 using DynamicFloorPlanSign.Common.Fonts;
 using DynamicFloorPlanSign.Common.Warning;
 using Sandbox.ModAPI;
@@ -23,19 +24,20 @@ namespace DynamicFloorPlanSign.Client.Rendering
         const int GLOSS_MIP_SIDE = 128;
         const int GLOSS_SAMPLES = 16;
         const string MASK_PREFIX = "SignFontMask_";
+        const string SPRITE_PREFIX = "SignSprite_";
 
         sealed class MaskJob
         {
-            public SignFontBitmap Bitmap;
+            public SignPage Page;
             public Type StorageType;
             public string FileName;
             public Exception Error;
             public readonly List<Action> Waiters = new List<Action>();
         }
 
-        static readonly Dictionary<SignFontBitmap, string> Masks = new Dictionary<SignFontBitmap, string>();
-        static readonly Dictionary<SignFontBitmap, MaskJob> Pending = new Dictionary<SignFontBitmap, MaskJob>();
-        static readonly HashSet<SignFontBitmap> Failed = new HashSet<SignFontBitmap>();
+        static readonly Dictionary<SignPage, string> Masks = new Dictionary<SignPage, string>();
+        static readonly Dictionary<SignPage, MaskJob> Pending = new Dictionary<SignPage, MaskJob>();
+        static readonly HashSet<SignPage> Failed = new HashSet<SignPage>();
         static readonly Dictionary<string, string> Solids = new Dictionary<string, string>(StringComparer.Ordinal);
 
         public static string ColorMetal(Type storageType)
@@ -143,28 +145,29 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         /// <summary>
-        /// Returns the alphamask for <paramref name="bitmap"/> when it is ready. Otherwise starts (or joins) its
-        /// background generation, calls <paramref name="onReady"/> on the main thread once it finishes, and
-        /// returns false. Bitmaps whose generation failed stay unavailable for the session.
+        /// Returns the alphamask for <paramref name="page"/> when it is ready (a mod sprite's
+        /// <see cref="SpriteColorMetal"/> is ready with it). Otherwise starts (or joins) its background generation,
+        /// calls <paramref name="onReady"/> on the main thread once it finishes, and returns false. Pages whose
+        /// generation failed stay unavailable for the session.
         /// </summary>
-        public static bool TryGetMask(SignFontBitmap bitmap, Type storageType, Action onReady, out string path)
+        public static bool TryGetMask(SignPage page, Type storageType, Action onReady, out string path)
         {
             path = null;
             if (DynamicFloorPlanSignSession.Headless)
                 return false;
 
-            if (Masks.TryGetValue(bitmap, out path))
+            if (Masks.TryGetValue(page, out path))
                 return true;
 
             path = null;
-            if (Failed.Contains(bitmap))
+            if (Failed.Contains(page))
                 return false;
 
             MaskJob job;
-            if (!Pending.TryGetValue(bitmap, out job))
+            if (!Pending.TryGetValue(page, out job))
             {
-                job = new MaskJob { Bitmap = bitmap, StorageType = storageType };
-                Pending[bitmap] = job;
+                job = new MaskJob { Page = page, StorageType = storageType };
+                Pending[page] = job;
                 MyAPIGateway.Parallel.StartBackground(() => GenerateMask(job), () => CompleteMask(job));
             }
 
@@ -173,9 +176,9 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return false;
         }
 
-        public static bool IsUnavailable(SignFontBitmap bitmap)
+        public static bool IsUnavailable(SignPage page)
         {
-            return Failed.Contains(bitmap);
+            return Failed.Contains(page);
         }
 
         /// <summary>Forgets this session's textures; the files themselves are deleted with the models.</summary>
@@ -194,7 +197,13 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
             try
             {
-                SignFontBitmap bitmap = job.Bitmap;
+                var sprite = job.Page as SignSpriteTexture;
+                if (sprite != null)
+                {
+                    GenerateSprite(job, sprite);
+                    return;
+                }
+                var bitmap = (SignFontBitmap)job.Page;
                 job.FileName = MASK_PREFIX + SafeFileName(FileStem(bitmap.Path)) + "_d" + bitmap.Font.MaskDilation
                     + "_" + SafeFileName(bitmap.Font.Name) + ".dds";
 
@@ -205,23 +214,61 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 for (int i = 0; i < mask.Length; i++)
                     mask[i] = pixels[i * 4 + 3];
 
-                mask = Dilate(mask, decoded.Width, decoded.Height, job.Bitmap.Font.MaskDilation);
-
-                for (int i = 0; i < mask.Length; i++)
-                {
-                    pixels[i * 4] = mask[i];
-                    pixels[i * 4 + 1] = mask[i];
-                    pixels[i * 4 + 2] = mask[i];
-                    pixels[i * 4 + 3] = 255;
-                }
-
-                DdsEncodeOptions options = new DdsEncodeOptions { Format = DdsOutputFormat.Bc7Typeless };
-                WriteStorageFile(job.FileName, DdsEncoder.Encode(decoded, options), job.StorageType);
+                mask = Dilate(mask, decoded.Width, decoded.Height, bitmap.Font.MaskDilation);
+                WriteMask(job, decoded, mask);
             }
             catch (Exception e)
             {
                 job.Error = e;
             }
+        }
+
+        // Overwrites the bitmap's pixels.
+        static void WriteMask(MaskJob job, RawRgbaBitmap bitmap, byte[] mask)
+        {
+            byte[] pixels = bitmap.Pixels;
+            for (int i = 0; i < mask.Length; i++)
+            {
+                pixels[i * 4] = mask[i];
+                pixels[i * 4 + 1] = mask[i];
+                pixels[i * 4 + 2] = mask[i];
+                pixels[i * 4 + 3] = 255;
+            }
+            var options = new DdsEncodeOptions { Format = DdsOutputFormat.Bc7Typeless };
+            WriteStorageFile(job.FileName, DdsEncoder.Encode(bitmap, options), job.StorageType);
+        }
+
+        static void GenerateSprite(MaskJob job, SignSpriteTexture sprite)
+        {
+            job.FileName = SpriteFileName(sprite, "_alphamask");
+            RawRgbaBitmap bitmap = SpritePixels.Load(sprite);
+            byte[] pixels = bitmap.Pixels;
+            var mask = new byte[bitmap.Width * bitmap.Height];
+            for (int i = 0; i < mask.Length; i++)
+            {
+                mask[i] = pixels[i * 4 + 3];
+                // Alpha is the metalness of a ColorMetal texture.
+                pixels[i * 4 + 3] = 0;
+            }
+            if (SignAtlasMap.HasColorSprite(sprite))
+            {
+                WriteStorageFile(SpriteFileName(sprite, "_cm"),
+                    DdsEncoder.Encode(bitmap, SpaceEngineersTextureProfiles.CreateTexture(SpaceEngineersTextureKind.ColorMetal)),
+                    job.StorageType);
+            }
+            WriteMask(job, bitmap, mask);
+        }
+
+        /// <summary>A mod sprite texture's colors, once <see cref="TryGetMask"/> has its alphamask.</summary>
+        public static string SpriteColorMetal(SignSpriteTexture sprite)
+        {
+            return RuntimeMwmBuilder.GetLocalStorageAbsolutePath(SpriteFileName(sprite, "_cm"));
+        }
+
+        static string SpriteFileName(SignSpriteTexture sprite, string part)
+        {
+            return SPRITE_PREFIX + SafeFileName(FileStem(sprite.Path)) + "_" + RuntimeMwmBuilder.Fnv1A(sprite.Key).ToString("X8") +
+                   part + ".dds";
         }
 
         static void CompleteMask(MaskJob job)
@@ -230,19 +277,18 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 return;
 
             MaskJob current;
-            if (!Pending.TryGetValue(job.Bitmap, out current) || current != job)
+            if (!Pending.TryGetValue(job.Page, out current) || current != job)
                 return; // The session was cleared while the job ran.
-            Pending.Remove(job.Bitmap);
+            Pending.Remove(job.Page);
 
             if (job.Error != null)
             {
-                Failed.Add(job.Bitmap);
-                LogHelper.Log(MyLogSeverity.Error, "failed to generate the alphamask for sign font '"
-                    + job.Bitmap.Font.Name + "' bitmap " + job.Bitmap.Path + ": " + job.Error);
+                Failed.Add(job.Page);
+                LogHelper.Log(MyLogSeverity.Error, "failed to generate the alphamask for " + job.Page.Description + ": " + job.Error);
             }
             else
             {
-                Masks[job.Bitmap] = RuntimeMwmBuilder.GetLocalStorageAbsolutePath(job.FileName);
+                Masks[job.Page] = RuntimeMwmBuilder.GetLocalStorageAbsolutePath(job.FileName);
             }
 
             for (int i = 0; i < job.Waiters.Count; i++)

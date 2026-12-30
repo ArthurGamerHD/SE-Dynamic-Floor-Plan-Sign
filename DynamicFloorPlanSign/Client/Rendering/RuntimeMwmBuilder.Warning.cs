@@ -253,7 +253,9 @@ namespace DynamicFloorPlanSign.Client.Rendering
             /// <summary><see cref="WarningQuad.Tint"/>, a solid color.</summary>
             Tint,
             /// <summary>The classic labels' ink for mod fonts (GlyphTextures.ColorMetal).</summary>
-            Ink
+            Ink,
+            /// <summary><see cref="WarningQuad.Page"/>'s own colors (another mod's color sprite).</summary>
+            Page
         }
 
         /// <summary>Which alphamask cuts a quad.</summary>
@@ -263,7 +265,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             Atlas,
             /// <summary>The vanilla WarningSignsEaster atlas's (the native letters).</summary>
             Vanilla,
-            /// <summary>A sign font page's, generated (<see cref="WarningQuad.Page"/>).</summary>
+            /// <summary>A sign font page's or a mod sprite's, generated (<see cref="WarningQuad.Page"/>).</summary>
             Page
         }
 
@@ -279,7 +281,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             /// <summary>0xRRGGBB, for <see cref="WarningColorSource.Tint"/>.</summary>
             public int Tint;
             public WarningMaskSource Mask;
-            public Common.Fonts.SignFontBitmap Page;
+            public Common.SignPage Page;
             public int Level;
             /// <summary>The design layer the quad belongs to.</summary>
             public int LayerIndex;
@@ -297,18 +299,17 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         /// <summary>The key of a quad's material: quads that share it share a mesh part.</summary>
-        static string MaterialKey(WarningColorSource color, int tint, WarningMaskSource mask, Common.Fonts.SignFontBitmap page,
+        static string MaterialKey(WarningColorSource color, int tint, WarningMaskSource mask, Common.SignPage page,
             bool opaque)
         {
             return MaterialKey(color, tint, mask, page) + (opaque ? "_O" : string.Empty);
         }
 
-        static string MaterialKey(WarningColorSource color, int tint, WarningMaskSource mask, Common.Fonts.SignFontBitmap page)
+        static string MaterialKey(WarningColorSource color, int tint, WarningMaskSource mask, Common.SignPage page)
         {
             string c = color == WarningColorSource.Tint ? "T" + tint.ToString("X6") : color.ToString();
             string m = mask == WarningMaskSource.Page && page != null
-                ? "P" + Fnv1A((page.Path ?? string.Empty).ToUpperInvariant() + "|" + page.Id + "|" +
-                              (page.InMod ? page.Font.ModItem.PublishedFileId.ToString() : "game")).ToString("X8")
+                ? "P" + Fnv1A(page.Key).ToString("X8")
                 : mask.ToString();
             return c + "_" + m;
         }
@@ -335,7 +336,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 return cached;
 
             List<WarningQuad> quads = BuildWarningQuads(design, info);
-            Dictionary<Common.Fonts.SignFontBitmap, string> pages;
+            Dictionary<Common.SignPage, string> pages;
             if (!ResolvePages(quads, storageType, onTexturesReady, out pages))
                 return null;
             WarningPlate plate = face.GetPlate(info, design);
@@ -380,6 +381,19 @@ namespace DynamicFloorPlanSign.Client.Rendering
                               info.X0.ToString("R") + "," + info.Y0.ToString("R") + "," + info.X1.ToString("R") + "," +
                               info.Y1.ToString("R") + "|" + info.Turn + "|" + info.LayerOffset.ToString("R") + "|" + face.Gloss + "|" +
                               WarningDesignCodec.Serialize(design);
+            // A mod sprite's name alone does not tell what is drawn.
+            foreach (WarningLayerXml layer in design.Layers)
+            {
+                var image = layer as WarningImageLayerXml;
+                var mask = layer as WarningMaskLayerXml;
+                SignSprite sprite;
+                if (SignAtlasMap.TryGetSprite(image != null ? image.Sprite : mask != null ? mask.Sprite : null, out sprite) &&
+                    sprite.Texture != null)
+                {
+                    settings += "|" + sprite.Texture.Key + "|" + sprite.Texture.Width + "," + sprite.Texture.Height + "|" +
+                                sprite.X + "," + sprite.Y + "," + sprite.Width + "," + sprite.Height;
+                }
+            }
             return Fnv1A64(settings).ToString("X16");
         }
 
@@ -1059,7 +1073,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 case WarningColorSource.Ink:
                     return true;
                 default:
-                    // An atlas color sprite's texels are its own.
+                    // A color sprite's texels are its own.
                     return false;
             }
         }
@@ -1152,7 +1166,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             public WarningColorSource Color;
             public int Tint;
             public WarningMaskSource Mask;
-            public Common.Fonts.SignFontBitmap Page;
+            public Common.SignPage Page;
 
             public static readonly QuadMaterial AtlasColors = new QuadMaterial
             {
@@ -1160,7 +1174,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             };
 
             public static QuadMaterial Tinted(int rgb, WarningMaskSource mask = WarningMaskSource.Atlas,
-                Common.Fonts.SignFontBitmap page = null)
+                Common.SignPage page = null)
             {
                 return new QuadMaterial { Color = WarningColorSource.Tint, Tint = rgb & 0xFFFFFF, Mask = mask, Page = page };
             }
@@ -1187,7 +1201,17 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 float h = layer.Height > 0 ? layer.Height : sprite.Height;
                 QuadMaterial material = QuadMaterial.AtlasColors;
                 if (mask != null)
-                    material = QuadMaterial.Tinted(ColorOr(mask.Color, 0xFFFFFF));
+                {
+                    material = QuadMaterial.Tinted(ColorOr(mask.Color, 0xFFFFFF),
+                        sprite.Texture != null ? WarningMaskSource.Page : WarningMaskSource.Atlas, sprite.Texture);
+                }
+                else if (sprite.Texture != null)
+                {
+                    material = new QuadMaterial
+                    {
+                        Color = WarningColorSource.Page, Mask = WarningMaskSource.Page, Page = sprite.Texture
+                    };
+                }
                 if (mask != null && mask.Sprite == FloorPlanFace.BACKGROUND_SPRITE)
                 {
                     AddFloorPlanBackground(quads, mask, w, h, sprite, ColorOr(mask.Color, 0xF6BE0E), atlasW, atlasH);
@@ -1202,15 +1226,16 @@ namespace DynamicFloorPlanSign.Client.Rendering
                         return;
                     }
                 }
-                float u0 = sprite.X / atlasW, u1 = (sprite.X + sprite.Width) / atlasW;
+                float textureW = sprite.TextureWidth, textureH = sprite.TextureHeight;
+                float u0 = sprite.X / textureW, u1 = (sprite.X + sprite.Width) / textureW;
                 if (layer.FlipX)
                 {
                     float swap = u0;
                     u0 = u1;
                     u1 = swap;
                 }
-                AddQuad(quads, layer, w, h, 0f, 0f, w, h, u0, sprite.Y / atlasH, u1,
-                    (sprite.Y + sprite.Height) / atlasH, material);
+                AddQuad(quads, layer, w, h, 0f, 0f, w, h, u0, sprite.Y / textureH, u1,
+                    (sprite.Y + sprite.Height) / textureH, material);
                 return;
             }
 
@@ -1428,7 +1453,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             public WarningColorSource Color;
             public int Tint;
             public WarningMaskSource Mask;
-            public Common.Fonts.SignFontBitmap Page;
+            public Common.SignPage Page;
             public int Level;
             public bool Opaque;
             /// <summary>
@@ -1682,18 +1707,18 @@ namespace DynamicFloorPlanSign.Client.Rendering
         // ---- The model --------------------------------------------------------------------------------------------
 
         /// <summary>
-        /// The generated alphamask of every sign font page the quads use. False while one is still being generated
+        /// The generated alphamask of every page (sign font or mod sprite) the quads use. False while one is still being generated
         /// (<paramref name="onReady"/> runs when it is); quads of a page that cannot be generated are dropped.
         /// </summary>
         static bool ResolvePages(List<WarningQuad> quads, Type storageType, Action onReady,
-            out Dictionary<Common.Fonts.SignFontBitmap, string> pages)
+            out Dictionary<Common.SignPage, string> pages)
         {
-            pages = new Dictionary<Common.Fonts.SignFontBitmap, string>();
+            pages = new Dictionary<Common.SignPage, string>();
             bool pending = false;
-            var unavailable = new HashSet<Common.Fonts.SignFontBitmap>();
+            var unavailable = new HashSet<Common.SignPage>();
             for (int i = 0; i < quads.Count; i++)
             {
-                Common.Fonts.SignFontBitmap page = quads[i].Mask == WarningMaskSource.Page ? quads[i].Page : null;
+                Common.SignPage page = quads[i].Mask == WarningMaskSource.Page ? quads[i].Page : null;
                 if (page == null || pages.ContainsKey(page) || unavailable.Contains(page))
                     continue;
                 string path;
@@ -1712,7 +1737,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         static byte[] BuildWarningModelBytes(WarningFace face, WarningSignInfo info, WarningDesignXml design,
-            List<WarningTriangle> triangles, Dictionary<Common.Fonts.SignFontBitmap, string> pages, bool replaceFace,
+            List<WarningTriangle> triangles, Dictionary<Common.SignPage, string> pages, bool replaceFace,
             Type storageType)
         {
             MwmContainer model = ParseContainer(GetGeometryBytes(face.GeometryPath));
@@ -1822,7 +1847,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         // A material's textures: the color source as ColorMetal (the vanilla atlas brings its own normal and add maps),
         // the alphamask that cuts it.
         static Dictionary<string, string> MaterialTextures(WarningTriangle t, byte gloss,
-            Dictionary<Common.Fonts.SignFontBitmap, string> pages, Type storageType)
+            Dictionary<Common.SignPage, string> pages, Type storageType)
         {
             string modPath = DynamicFloorPlanSignSession.ModPath;
             string colorMetal, normalGloss = GlyphTextures.NormalGloss(gloss, storageType), addMaps = GlyphTextures.AddMaps(storageType);
@@ -1838,6 +1863,9 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     break;
                 case WarningColorSource.Ink:
                     colorMetal = GlyphTextures.ColorMetal(storageType);
+                    break;
+                case WarningColorSource.Page:
+                    colorMetal = GlyphTextures.SpriteColorMetal((SignSpriteTexture)t.Page);
                     break;
                 default:
                     colorMetal = GlyphTextures.SolidColorMetal(t.Tint, storageType);
@@ -1861,7 +1889,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
         // The vanilla parts, then one part per material of the design (its color source and alphamask).
         static byte[] BuildWarningMeshParts(byte[] chunk, int version, WarningFace face, int vertexStart,
-            List<WarningTriangle> triangles, Dictionary<Common.Fonts.SignFontBitmap, string> pages, bool replaceFace,
+            List<WarningTriangle> triangles, Dictionary<Common.SignPage, string> pages, bool replaceFace,
             Type storageType, out int triangleCount)
         {
             List<MeshPart> parts = ParseMeshParts(chunk, version);

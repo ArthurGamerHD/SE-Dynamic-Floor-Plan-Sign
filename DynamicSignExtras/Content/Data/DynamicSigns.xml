@@ -2,6 +2,10 @@
 <!-- Written by Tools/make_dynamic_signs.py. Read by the Dynamic Floor Plan Sign mod: its editor and
      designs work on these blocks. subtype, texture, width and height are all a sign needs. -->
 <DynamicSigns>
+  <Sprite name="DynamicSignExtras/Arthur" texture="Textures/DynamicSigns/Logos.png" uv="0.0225 0.0156 0.4766 0.4844" />
+  <Sprite name="DynamicSignExtras/Space Engineers" texture="Textures/DynamicSigns/Logos.png" uv="0.5176 0.1787 0.9824 0.3213" />
+  <Sprite name="DynamicSignExtras/Space Engineers 2" texture="Textures/DynamicSigns/Logos.png" uv="0.0625 0.5156 0.4375 0.9844" />
+  <Sprite name="DynamicSignExtras/Keen Software House" texture="Textures/DynamicSigns/Logos.png" kind="Color" uv="0.5166 0.6455 0.9834 0.8545" />
   <Sign subtype="DynamicSign5x3" texture="DynamicSign_5x3_cm" width="1238" height="738">
     <SignRecipe>
       <Mask x="0" y="0" width="1238" height="738" sprite="Bases/WidePanel_Large_Mask" color="#00603E" />

@@ -978,7 +978,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return (ushort)(sign | ((uint)exponent << 10) | (mantissa >> 13));
         }
 
-        static uint Fnv1A(string value)
+        internal static uint Fnv1A(string value)
         {
             const uint offset = 2166136261u;
             const uint prime = 16777619u;

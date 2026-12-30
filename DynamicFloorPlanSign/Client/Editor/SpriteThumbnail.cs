@@ -24,7 +24,7 @@ namespace DynamicFloorPlanSign.Client.Editor
 
     /// <summary>
     /// A sprite's thumbnail, as RoadCrafter's voxel material thumbnails: painted once from the decoded sign atlas
-    /// (<see cref="SignAtlasPixels"/>) into a small generated texture, the sprite fitted in a square with its
+    /// or the mod sprite's picture (<see cref="SignAtlasPixels"/>) into a small generated texture, the sprite fitted in a square with its
     /// proportions kept (mask sprites in white, color sprites in their colors). Game thread.
     /// </summary>
     internal static class SpriteThumbnails
@@ -37,7 +37,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         static int _next;
 
         /// <summary>
-        /// The sprite's thumbnail; null while the atlas is still decoding (<paramref name="onReady"/> runs once it is)
+        /// The sprite's thumbnail; null while its texture is still decoding (<paramref name="onReady"/> runs once it is)
         /// or when the sprite has none.
         /// </summary>
         public static DynamicMapTexture Get(string sprite, Action onReady)
@@ -47,9 +47,18 @@ namespace DynamicFloorPlanSign.Client.Editor
             DynamicMapTexture texture;
             if (Textures.TryGetValue(sprite, out texture))
                 return texture.IsAvailable ? texture : null;
+            SignSprite info;
+            SignSpriteTexture page = SignAtlasMap.TryGetSprite(sprite, out info) ? info.Texture : null;
             SignAtlasPixels atlas;
-            if (!SignAtlasPixels.TryGet(OnAtlasReady, out atlas))
+            if (!(page != null
+                    ? SignAtlasPixels.TryGetPage(page, OnAtlasReady, out atlas)
+                    : SignAtlasPixels.TryGet(OnAtlasReady, out atlas)))
             {
+                if (page != null && SignAtlasPixels.PageFailed(page))
+                {
+                    Unavailable.Add(sprite);
+                    return null;
+                }
                 if (onReady != null && !Waiters.Contains(onReady))
                     Waiters.Add(onReady);
                 return null;

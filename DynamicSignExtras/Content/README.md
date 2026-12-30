@@ -57,6 +57,40 @@ Add `turn="90"` if the artwork lies on its side in the texture. It counts counte
 
 To give players a design they can edit, put a `<SignRecipe>` inside `<Sign>`. Without one, the editor starts empty on top of your background. The recipe uses the sign's `width` and `height`. If you change those later, write the old ones on the recipe, as in `<SignRecipe width="900" height="600">`, so the design is stretched to fit. `Data/DynamicSigns.xml` in this mod has an example for every sign.
 
-## If a sign doesn't work
+## Add icons and fonts
 
-Search the game log for `DynamicSigns.xml`. If a line in the file has a mistake, that sign is skipped and the log says why.
+The same file can add icons and fonts to the editor. Players can use them on every sign, including the vanilla ones. A mod can have only icons or fonts and no signs at all.
+
+```xml
+<DynamicSigns>
+  <Font path="Fonts/MyFont/FontData.xml" />
+  <Sprite name="MyMod/Moose crossing" texture="Textures/Signs/Moose.png" />
+  <Sprite name="MyMod/Company logo" texture="Textures/Signs/Logo.dds" kind="Color" />
+</DynamicSigns>
+```
+
+### Icons
+
+- `name` is saved in every design that uses the icon, so don't change it later. Start it with your mod's name to keep it unique. The editor shows the part after the last slash. Names can't start with `Bases/` or `FloorPlan/`.
+- `texture` is a normal picture with a transparent background, as `.png` or `.dds` (BC1, BC3, BC7 or uncompressed). You don't need separate ColorMetal or alphamask textures.
+- `kind="Color"` keeps the picture's own colors. Without it, only the shape is used and players pick the color.
+- `uv="left top right bottom"` cuts the icon from part of the picture, with values from 0 to 1. Leave a few empty pixels between icons that share a picture. This mod's own `Data/DynamicSigns.xml` cuts four logos from one picture this way.
+
+256 or 512 pixels per side is plenty. The limit is 2048, but a picture that size takes several seconds to prepare before the sign shows up.
+
+Edges are either drawn or not, so soft shadows and half-transparent areas won't show up as such.
+
+### Fonts
+
+`path` is a bitmap font XML in the game's own format, with its `.dds` pages in the same folder. These settings are optional:
+
+- `characters="3130-318F,AC00-D7A3"` takes only these characters (hex codes and ranges).
+- `maskDilation="1"` makes thin strokes thicker, up to 8 pixels, so they stay readable from far away.
+- `priority="1"` decides which font is used when several have the same character. The lowest number wins, and the default is 0.
+- `mod="1843839106"` reads the font from another Workshop mod, which must be in the world too.
+
+Registering fonts from a script still works.
+
+## If something doesn't work
+
+Search the game log for `DynamicSigns.xml`. If a line in the file has a mistake, that sign, icon or font is skipped and the log says why. For icons and fonts in a local mod, the same message also appears in chat.

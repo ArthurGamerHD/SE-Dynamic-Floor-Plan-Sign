@@ -11,7 +11,7 @@ using VRage.Utils;
 
 namespace DynamicFloorPlanSign.Common.Fonts
 {
-    internal sealed class SignFontBitmap
+    internal sealed class SignFontBitmap : SignPage
     {
         public SignFont Font;
         public int Id;
@@ -19,6 +19,20 @@ namespace DynamicFloorPlanSign.Common.Fonts
         public bool InMod;
         public int Width;
         public int Height;
+
+        public override string Key
+        {
+            get
+            {
+                return (Path ?? string.Empty).ToUpperInvariant() + "|" + Id + "|" +
+                       (InMod ? Font.ModItem.PublishedFileId.ToString() : "game");
+            }
+        }
+
+        public override string Description
+        {
+            get { return "sign font '" + Font.Name + "' bitmap " + Path; }
+        }
     }
 
     internal sealed class SignFontGlyph
@@ -109,6 +123,14 @@ namespace DynamicFloorPlanSign.Common.Fonts
         public static bool AddFont(int priority, string xmlPath, int maskDilation, string characters,
             MyObjectBuilder_Checkpoint.ModItem modItem)
         {
+            string problem;
+            return AddFont(priority, xmlPath, maskDilation, characters, modItem, out problem);
+        }
+
+        public static bool AddFont(int priority, string xmlPath, int maskDilation, string characters,
+            MyObjectBuilder_Checkpoint.ModItem modItem, out string problem)
+        {
+            problem = null;
             SignFont font;
             try
             {
@@ -116,6 +138,7 @@ namespace DynamicFloorPlanSign.Common.Fonts
             }
             catch (Exception e)
             {
+                problem = e.Message;
                 LogHelper.Log(MyLogSeverity.Error, "failed to load sign font '" + xmlPath + "' from " + modItem.Name + ": " + e);
                 return false;
             }
@@ -395,7 +418,7 @@ namespace DynamicFloorPlanSign.Common.Fonts
             return false;
         }
 
-        static string NormalizeContentPath(string path)
+        internal static string NormalizeContentPath(string path)
         {
             List<string> segments = new List<string>();
             foreach (string segment in path.Split('\\', '/'))
@@ -405,7 +428,7 @@ namespace DynamicFloorPlanSign.Common.Fonts
                 if (segment == "..")
                 {
                     if (segments.Count == 0)
-                        throw new InvalidOperationException("Sign font path leaves its content root: " + path);
+                        throw new InvalidOperationException("The path leaves its content root: " + path);
                     segments.RemoveAt(segments.Count - 1);
                     continue;
                 }

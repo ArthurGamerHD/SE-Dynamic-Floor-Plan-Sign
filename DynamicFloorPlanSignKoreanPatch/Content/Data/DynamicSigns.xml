@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Korean font of https://steamcommunity.com/sharedfiles/filedetails/?id=1843839106, read from that mod as
+     published. Hangul strokes are ~4 px in 44 px cells: thickened by 1 px they stay visible at a distance, by 2 px
+     they merge in dense syllables. -->
+<DynamicSigns>
+  <Font path="Fonts/white/FontDataPA.xml" mod="1843839106" maskDilation="1" characters="3130-318F,AC00-D7A3" />
+</DynamicSigns>

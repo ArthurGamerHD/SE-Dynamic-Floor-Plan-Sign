@@ -63,7 +63,8 @@ namespace DynamicFloorPlanSign.Client.Editor
             float texelsWide = Math.Abs(quad.U1 - quad.U0) * texture.Width;
             float texelsHigh = Math.Abs(quad.V1 - quad.V0) * texture.Height;
             bool solid = texelsWide < 1f && texelsHigh < 1f;
-            int limit = quad.Color != RuntimeMwmBuilder.WarningColorSource.Atlas && texelsHigh < 128f ? GLYPH_CELLS : MAX_CELLS;
+            bool colors = quad.Color == RuntimeMwmBuilder.WarningColorSource.Atlas || quad.Color == RuntimeMwmBuilder.WarningColorSource.Page;
+            int limit = !colors && texelsHigh < 128f ? GLYPH_CELLS : MAX_CELLS;
             int columns, rows;
             if (solid)
             {
