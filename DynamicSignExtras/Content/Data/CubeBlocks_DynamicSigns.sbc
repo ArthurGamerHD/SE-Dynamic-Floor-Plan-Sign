@@ -1,0 +1,540 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <CubeBlocks>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSign5x3</SubtypeId>
+      </Id>
+      <DisplayName>Sign 5x3</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_5x3.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>true</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="5" y="3" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_5x3.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="30" />
+        <Component Subtype="InteriorPlate" Count="90" />
+        <Component Subtype="Construction" Count="30" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0" StartY="0" EndX="5" EndY="3" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_5x3_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSign5x3</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>90</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSign3x3</SubtypeId>
+      </Id>
+      <DisplayName>Sign 3x3</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_3x3.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="3" y="3" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_3x3.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="18" />
+        <Component Subtype="InteriorPlate" Count="54" />
+        <Component Subtype="Construction" Count="18" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0" StartY="0" EndX="3" EndY="3" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_3x3_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSign3x3</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>54</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSign2x3</SubtypeId>
+      </Id>
+      <DisplayName>Sign 2x3</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_2x3.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="2" y="3" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_2x3.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="12" />
+        <Component Subtype="InteriorPlate" Count="36" />
+        <Component Subtype="Construction" Count="12" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0" StartY="0" EndX="2" EndY="3" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_2x3_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSign2x3</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>36</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSign2x2</SubtypeId>
+      </Id>
+      <DisplayName>Sign 2x2</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_2x2.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="2" y="2" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_2x2.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="8" />
+        <Component Subtype="InteriorPlate" Count="24" />
+        <Component Subtype="Construction" Count="8" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0" StartY="0" EndX="2" EndY="2" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_2x2_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSign2x2</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>24</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSignPanel</SubtypeId>
+      </Id>
+      <DisplayName>Sign Panel</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Panel.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_Panel.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0" StartY="0.2" EndX="1" EndY="0.8" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_Panel_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignPanel</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSignDiamond</SubtypeId>
+      </Id>
+      <DisplayName>Sign Diamond</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Diamond.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_Diamond.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.2" StartY="0.2" EndX="0.8" EndY="0.8" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_Diamond_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignDiamond</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSignOctagon</SubtypeId>
+      </Id>
+      <DisplayName>Stop Sign</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Octagon.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_Octagon.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.1" StartY="0.1" EndX="0.9" EndY="0.9" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_Octagon_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignOctagon</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSignCircle</SubtypeId>
+      </Id>
+      <DisplayName>Sign Circle</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Circle.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_Circle.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.15" StartY="0.15" EndX="0.85" EndY="0.85" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_Circle_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignCircle</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>DynamicSignTriangle</SubtypeId>
+      </Id>
+      <DisplayName>Sign Triangle</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Triangle.dds</Icon>
+      <CubeSize>Large</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="1" y="1" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_Triangle.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.25" StartY="0.1" EndX="0.75" EndY="0.5" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_Triangle_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignTriangle</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <DestroyEffectOffset>
+        <X>0</X>
+        <Y>0</Y>
+        <Z>-1.1</Z>
+      </DestroyEffectOffset>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>SmallDynamicSignPanel</SubtypeId>
+      </Id>
+      <DisplayName>Sign Panel</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Panel.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="5" y="3" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_PanelSmall.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0" StartY="0" EndX="5" EndY="3" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_PanelSmall_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignPanel</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>SmallDynamicSignDiamond</SubtypeId>
+      </Id>
+      <DisplayName>Sign Diamond</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Diamond.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="5" y="5" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_DiamondSmall.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="1" StartY="1" EndX="4" EndY="4" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_DiamondSmall_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignDiamond</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>SmallDynamicSignOctagon</SubtypeId>
+      </Id>
+      <DisplayName>Stop Sign</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Octagon.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="5" y="5" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_OctagonSmall.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.5" StartY="0.5" EndX="4.5" EndY="4.5" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_OctagonSmall_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignOctagon</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>SmallDynamicSignCircle</SubtypeId>
+      </Id>
+      <DisplayName>Sign Circle</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Circle.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="5" y="5" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_CircleSmall.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="0.75" StartY="0.75" EndX="4.25" EndY="4.25" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_CircleSmall_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignCircle</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+    <Definition>
+      <Id>
+        <TypeId>CubeBlock</TypeId>
+        <SubtypeId>SmallDynamicSignTriangle</SubtypeId>
+      </Id>
+      <DisplayName>Sign Triangle</DisplayName>
+      <Description>A sign with the vanilla warning signs' frame.</Description>
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Triangle.dds</Icon>
+      <CubeSize>Small</CubeSize>
+      <GuiVisible>false</GuiVisible>
+      <BlockTopology>TriangleMesh</BlockTopology>
+      <Size x="5" y="5" z="1" />
+      <ModelOffset x="0" y="0" z="0" />
+      <Model>Models\DynamicSigns\DynamicSign_TriangleSmall.mwm</Model>
+      <Components>
+        <Component Subtype="Construction" Count="2" />
+        <Component Subtype="InteriorPlate" Count="6" />
+        <Component Subtype="Construction" Count="2" />
+      </Components>
+      <CriticalComponent Subtype="InteriorPlate" Index="0" />
+      <MountPoints>
+        <MountPoint Side="Front" StartX="1.25" StartY="0.5" EndX="3.75" EndY="2.5" Default="true" />
+      </MountPoints>
+      <BuildProgressModels>
+        <Model BuildPercentUpperBound="1.00" File="Models\DynamicSigns\DynamicSign_TriangleSmall_Construction.mwm" />
+      </BuildProgressModels>
+      <BlockPairName>DynamicSignTriangle</BlockPairName>
+      <MirroringY>Z</MirroringY>
+      <MirroringZ>Y</MirroringZ>
+      <EdgeType>Light</EdgeType>
+      <BuildTimeSeconds>6</BuildTimeSeconds>
+      <PCU>1</PCU>
+      <IsStandAlone>false</IsStandAlone>
+      <IsAirTight>false</IsAirTight>
+    </Definition>
+  </CubeBlocks>
+</Definitions>

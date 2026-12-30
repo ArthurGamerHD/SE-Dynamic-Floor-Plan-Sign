@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <BlockVariantGroups>
+    <BlockVariantGroup>
+      <Id Type="MyObjectBuilder_BlockVariantGroup" Subtype="DynamicSignGroup" />
+      <Icon>Textures\DynamicSigns\Icons\DynamicSign_Panel.dds</Icon>
+      <DisplayName>Signs</DisplayName>
+      <Description>Vanilla warning signs in more sizes and shapes.</Description>
+      <Blocks>
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSign5x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSign3x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSign2x3" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSign2x2" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSignPanel" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSignDiamond" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSignOctagon" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSignCircle" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="DynamicSignTriangle" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="SmallDynamicSignPanel" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="SmallDynamicSignDiamond" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="SmallDynamicSignOctagon" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="SmallDynamicSignCircle" />
+        <Block Type="MyObjectBuilder_CubeBlock" Subtype="SmallDynamicSignTriangle" />
+      </Blocks>
+    </BlockVariantGroup>
+  </BlockVariantGroups>
+</Definitions>

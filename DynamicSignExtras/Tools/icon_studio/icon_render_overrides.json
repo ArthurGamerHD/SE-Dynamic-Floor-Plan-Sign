@@ -1,0 +1,16 @@
+{
+  "DynamicSign5x3": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSign3x3": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSign2x3": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSign2x2": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSignPanel": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSignDiamond": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSignOctagon": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSignCircle": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "DynamicSignTriangle": {"cam_rot": [0, 3.14159250259399, 0], "light_intensity": 0.3, "model_rot": [0, -3.14159250259399, 0]},
+  "SmallDynamicSignPanel": {"alternative_icon_size": "SkipBatch"},
+  "SmallDynamicSignDiamond": {"alternative_icon_size": "SkipBatch"},
+  "SmallDynamicSignOctagon": {"alternative_icon_size": "SkipBatch"},
+  "SmallDynamicSignCircle": {"alternative_icon_size": "SkipBatch"},
+  "SmallDynamicSignTriangle": {"alternative_icon_size": "SkipBatch"}
+}

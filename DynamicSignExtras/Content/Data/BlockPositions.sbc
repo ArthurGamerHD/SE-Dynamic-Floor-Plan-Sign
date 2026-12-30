@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- The group shows as the Panel: the game puts the first sign with both grid sizes in front.
+       The cell after the vanilla warning signs (2, 27). The vanilla blocks that follow them each move one cell on. -->
+  <BlockPositions>
+    <BlockPosition>
+      <Name>DynamicSignPanel</Name>
+      <Position>
+        <X>3</X>
+        <Y>27</Y>
+      </Position>
+    </BlockPosition>
+    <BlockPosition>
+      <Name>FloorPlanSign1</Name>
+      <Position>
+        <X>4</X>
+        <Y>27</Y>
+      </Position>
+    </BlockPosition>
+    <BlockPosition>
+      <Name>SymbolA</Name>
+      <Position>
+        <X>5</X>
+        <Y>27</Y>
+      </Position>
+    </BlockPosition>
+    <BlockPosition>
+      <Name>Symbol1</Name>
+      <Position>
+        <X>6</X>
+        <Y>27</Y>
+      </Position>
+    </BlockPosition>
+    <BlockPosition>
+      <Name>SymbolHyphen</Name>
+      <Position>
+        <X>7</X>
+        <Y>27</Y>
+      </Position>
+    </BlockPosition>
+  </BlockPositions>
+</Definitions>
