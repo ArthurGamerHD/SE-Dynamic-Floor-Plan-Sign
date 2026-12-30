@@ -111,7 +111,7 @@ def main():
         scale = max(100.0, 600 / max(w, h))
         width, height = round(w * scale), round(h * scale)
         lines.append('  <Sign subtype="%s" texture="%s_cm" width="%d" height="%d">' % (sign.subtype, sign.material, width, height))
-        lines.append('    <SignRecipe width="%d" height="%d">' % (width, height))
+        lines.append('    <SignRecipe>')
         lines += ["      " + layer for layer in recipe(sign, width, height, scale)]
         lines += ["    </SignRecipe>", "  </Sign>"]
     lines.append("</DynamicSigns>")

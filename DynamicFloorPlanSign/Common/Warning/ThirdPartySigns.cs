@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Text;
 using System.Xml.Serialization;
 using Adk.Utils;
+using Sandbox.Definitions;
 using Sandbox.ModAPI;
 using VRage.Game;
 using VRage.Utils;
+using VRageMath;
 
 namespace DynamicFloorPlanSign.Common.Warning
 {
@@ -31,8 +34,20 @@ namespace DynamicFloorPlanSign.Common.Warning
         [XmlAttribute("uv")] public string Uv;
         /// <summary>Degrees counter-clockwise the upright face lies turned in its texture: 0, 90, 180 or 270.</summary>
         [XmlAttribute("turn")] public int Turn;
-        /// <summary>The design the editor starts from; without one it starts empty, over the sign's own face.</summary>
+        /// <summary>Whether the file has a turn (XmlSerializer's own convention).</summary>
+        [XmlIgnore] public bool TurnSpecified;
+        /// <summary>
+        /// The design the editor starts from; without one it starts empty, over the sign's own face. Without a width and
+        /// height it has the sign's.
+        /// </summary>
         [XmlElement("SignRecipe")] public WarningDesignXml Design;
+
+        /// <summary>Sets a turn that is written to the file.</summary>
+        public void SetTurn(int turn)
+        {
+            Turn = turn;
+            TurnSpecified = true;
+        }
     }
 
     /// <summary>
@@ -44,8 +59,12 @@ namespace DynamicFloorPlanSign.Common.Warning
         const string FILE = "Data/DynamicSigns.xml";
         const int MAX_DESIGN_SIDE = 4096;
 
+        /// <summary>What to tell a mod's author in chat once the world runs; nothing for published mods.</summary>
+        public static readonly List<string> Notices = new List<string>();
+
         public static void Load(MyObjectBuilder_Checkpoint.ModItem self)
         {
+            Notices.Clear();
             WarningSignCatalog.ClearThirdParty();
             List<MyObjectBuilder_Checkpoint.ModItem> mods = MyAPIGateway.Session == null ? null : MyAPIGateway.Session.Mods;
             if (mods == null)
@@ -56,8 +75,7 @@ namespace DynamicFloorPlanSign.Common.Warning
                     continue;
                 try
                 {
-                    if (MyAPIGateway.Utilities.FileExistsInModLocation(FILE, mod))
-                        LoadMod(mod);
+                    LoadMod(mod);
                 }
                 catch (Exception e)
                 {
@@ -66,12 +84,42 @@ namespace DynamicFloorPlanSign.Common.Warning
             }
         }
 
-        static void LoadMod(MyObjectBuilder_Checkpoint.ModItem mod)
+        /// <summary>The mod's file as it is; null when it has none.</summary>
+        public static DynamicSignsXml ReadFile(MyObjectBuilder_Checkpoint.ModItem mod)
         {
+            if (!MyAPIGateway.Utilities.FileExistsInModLocation(FILE, mod))
+                return null;
             string xml;
             using (TextReader reader = MyAPIGateway.Utilities.ReadFileInModLocation(FILE, mod))
                 xml = reader.ReadToEnd().TrimStart('\uFEFF');
-            DynamicSignsXml file = MyAPIGateway.Utilities.SerializeFromXML<DynamicSignsXml>(xml);
+            return MyAPIGateway.Utilities.SerializeFromXML<DynamicSignsXml>(xml);
+        }
+
+        public static string Serialize(DynamicSignsXml file)
+        {
+            // Serialized to a string, it calls itself UTF-16; the file is written as UTF-8.
+            return MyAPIGateway.Utilities.SerializeToXML(file).Replace("encoding=\"utf-16\"", "encoding=\"utf-8\"");
+        }
+
+        /// <summary>Why the loader would not take the sign; null when it would.</summary>
+        public static string Problem(DynamicSignXml sign, MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            string problem;
+            Read(sign, mod, out problem);
+            return problem;
+        }
+
+        public static string FormatUv(float x0, float y0, float x1, float y1)
+        {
+            return string.Format(CultureInfo.InvariantCulture, "{0:0.####} {1:0.####} {2:0.####} {3:0.####}", x0, y0, x1, y1);
+        }
+
+        static void LoadMod(MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            DynamicSignsXml file = ReadFile(mod);
+            if (file == null)
+                return;
+            CompleteSigns(file, mod);
             int added = 0;
             foreach (DynamicSignXml sign in file.Signs)
             {
@@ -86,6 +134,120 @@ namespace DynamicFloorPlanSign.Common.Warning
                 added++;
             }
             LogHelper.LogInfo(FILE + " of mod " + mod.Name + ": " + added + " signs");
+        }
+
+        public static bool IsComplete(DynamicSignXml sign)
+        {
+            return !string.IsNullOrWhiteSpace(sign.Texture) && sign.Width > 0 && sign.Height > 0;
+        }
+
+        // A help while a mod is made: signs lacking required fields work with values read from their models, and the
+        // finished file is written for the author to copy.
+        static void CompleteSigns(DynamicSignsXml file, MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            var completed = new List<string>();
+            var failed = new List<string>();
+            for (int i = 0; i < file.Signs.Count; i++)
+            {
+                DynamicSignXml sign = file.Signs[i];
+                if (string.IsNullOrWhiteSpace(sign.Subtype) || IsComplete(sign) || WarningSignCatalog.IsBuiltIn(sign.Subtype.Trim()))
+                    continue;
+                string problem;
+                DynamicSignXml full = null;
+                try
+                {
+                    full = Complete(sign, mod, out problem);
+                }
+                catch (Exception e)
+                {
+                    problem = e.Message;
+                    LogHelper.Log(MyLogSeverity.Error, FILE + " of mod " + mod.Name + ": " + sign.Subtype + " could not be read: " + e);
+                }
+                if (full == null)
+                {
+                    failed.Add(sign.Subtype.Trim() + " (" + problem + ")");
+                    continue;
+                }
+                file.Signs[i] = full;
+                completed.Add(full.Subtype);
+            }
+            if (completed.Count == 0 && failed.Count == 0)
+                return;
+
+            // Players of a published mod can do nothing about it.
+            bool author = mod.PublishedFileId == 0 && !MyAPIGateway.Utilities.IsDedicated;
+            string warning = string.Empty;
+            if (completed.Count > 0)
+            {
+                warning = Blocks(completed) + " missing required fields in " + FILE + " of " + mod.Name + ".";
+                if (author)
+                {
+                    warning += " A report with the calculated values was written to your mod storage folder: " +
+                               WriteToStorage("DynamicSignsReport_", file, mod);
+                }
+                LogHelper.Log(MyLogSeverity.Warning, warning);
+                if (author)
+                    Notices.Add(warning);
+            }
+            if (failed.Count > 0)
+            {
+                warning = Blocks(failed) + " missing required fields in " + FILE + " of " + mod.Name +
+                          ", and the values could not be calculated.";
+                LogHelper.Log(MyLogSeverity.Error, warning);
+                if (author)
+                    Notices.Add(warning);
+            }
+        }
+
+        /// <summary>Writes a mod's file to the mod storage folder; returns where, from the game's user folder on.</summary>
+        public static string WriteToStorage(string prefix, DynamicSignsXml file, MyObjectBuilder_Checkpoint.ModItem mod)
+        {
+            foreach (DynamicSignXml sign in file.Signs)
+            {
+                WarningDesignXml design = sign.Design;
+                bool quarter = design != null && (design.Turn == 90 || design.Turn == 270);
+                if (design == null || design.Width != (quarter ? sign.Height : sign.Width) ||
+                    design.Height != (quarter ? sign.Width : sign.Height))
+                    continue;
+                design.Width = 0;
+                design.Height = 0;
+            }
+            var name = new StringBuilder(prefix);
+            foreach (char c in mod.Name)
+                name.Append(char.IsLetterOrDigit(c) || c == '-' || c == '_' ? c : '_');
+            name.Append(".xml");
+            using (TextWriter writer = MyAPIGateway.Utilities.WriteFileInLocalStorage(name.ToString(), typeof(DynamicFloorPlanSignSession)))
+                writer.Write(Serialize(file));
+            // The full path is a Windows one even where the game runs on Linux.
+            string path = Client.Rendering.RuntimeMwmBuilder.GetLocalStorageAbsolutePath(name.ToString()).Replace('\\', '/');
+            int start = path.LastIndexOf("/Storage/", StringComparison.Ordinal);
+            return start < 0 ? path : "SpaceEngineers" + path.Substring(start);
+        }
+
+        static string Blocks(List<string> names)
+        {
+            return (names.Count == 1 ? "Block " : "Blocks ") + string.Join(", ", names) + (names.Count == 1 ? " is" : " are");
+        }
+
+        static DynamicSignXml Complete(DynamicSignXml sign, MyObjectBuilder_Checkpoint.ModItem mod, out string problem)
+        {
+            string subtype = sign.Subtype.Trim();
+            foreach (MyDefinitionBase any in MyDefinitionManager.Static.GetAllDefinitions())
+            {
+                var block = any as MyCubeBlockDefinition;
+                if (block == null || block.Id.SubtypeName != subtype)
+                    continue;
+                // A sign faces away from what it is mounted on.
+                var fronts = new HashSet<Vector3>();
+                if (block.MountPoints != null)
+                {
+                    foreach (MyCubeBlockDefinition.MountPoint mount in block.MountPoints)
+                        fronts.Add(-(Vector3)mount.Normal);
+                }
+                return Client.Rendering.RuntimeMwmBuilder.CompleteSign(sign, block.Model, mod, fronts, out problem);
+            }
+            problem = "no block has this SubtypeId";
+            return null;
         }
 
         static WarningSignInfo Read(DynamicSignXml sign, MyObjectBuilder_Checkpoint.ModItem mod, out string problem)
@@ -111,7 +273,7 @@ namespace DynamicFloorPlanSign.Common.Warning
                 sign.Width, sign.Height, sign.Turn, mod, sign.Design);
         }
 
-        static bool TryReadUv(string text, out float x0, out float y0, out float x1, out float y1)
+        public static bool TryReadUv(string text, out float x0, out float y0, out float x1, out float y1)
         {
             x0 = y0 = x1 = y1 = 0f;
             string[] parts = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);

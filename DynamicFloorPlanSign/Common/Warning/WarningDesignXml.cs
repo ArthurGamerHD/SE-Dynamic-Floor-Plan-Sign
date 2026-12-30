@@ -35,6 +35,16 @@ namespace DynamicFloorPlanSign.Common.Warning
             return !string.IsNullOrEmpty(Name);
         }
 
+        public bool ShouldSerializeWidth()
+        {
+            return Width > 0;
+        }
+
+        public bool ShouldSerializeHeight()
+        {
+            return Height > 0;
+        }
+
         public bool ShouldSerializeTurn()
         {
             return Turn != 0;

@@ -11,11 +11,33 @@ Add a file called `Data/DynamicSigns.xml` to your mod, with one line for each si
 
 You don't need any scripts, and your blocks still work for players who don't have Dynamic Sign Mod.
 
-All four values are required:
+All four values are required in a finished mod, but Dynamic Sign Mod can work out most of them for you, see [Let the mod write the file](#let-the-mod-write-the-file).
 
 - `subtype` is the block's SubtypeId.
 - `texture` is the sign background's ColorMetal texture. Write only the file name, without the folder or `.dds`.
 - `width` and `height` set the size of the canvas players draw on, from 16 to 4096. Keep the proportions of the sign's face, or designs will look stretched.
+
+## Let the mod write the file
+
+While you work on your mod, `subtype` is enough:
+
+```xml
+<Sign subtype="MySign3x2" />
+```
+
+Load a world with your local copy of the mod. The sign works right away with values read from its model, and a chat message names the signs with missing fields and the report it wrote. The report is your whole file with the missing values filled in. Check it, then copy it to your mod as `Data/DynamicSigns.xml` before you publish. Players never see this message.
+
+The mod picks the largest flat area facing away from the mount points, and assumes the block's Y+ is up. If it picks the wrong face or the design comes out sideways, use the chat command instead:
+
+1. Load a world with your mod and Dynamic Sign Mod, and place your sign the right way up.
+2. Stand in front of it, look at its face and type `/sign export` in chat.
+3. Check the texture, size and turn it prints. If the artwork will be sideways or upside down, run it again with the right turn, for example `/sign export turn=90`.
+4. Do the same for your other signs. They all go into the same file.
+5. Copy the file it names in chat to your mod as `Data/DynamicSigns.xml`, then reload the world.
+
+To give a sign a default design, draw it in the editor after that reload, run `/sign export` on it and copy the file again.
+
+Signs already in your `Data/DynamicSigns.xml` keep the values you wrote. Comments in the file are lost. Copy the file before you leave the world, because the next session starts again from your mod's own file.
 
 ## What the model needs
 
@@ -33,7 +55,7 @@ Add `uv="left top right bottom"` if the face covers only part of the texture. Th
 
 Add `turn="90"` if the artwork lies on its side in the texture. It counts counter-clockwise, and can also be `180` or `270`.
 
-To give players a design they can edit, put a `<SignRecipe>` inside `<Sign>`. Without one, the editor starts empty on top of your background. `Data/DynamicSigns.xml` in this mod has an example for every sign.
+To give players a design they can edit, put a `<SignRecipe>` inside `<Sign>`. Without one, the editor starts empty on top of your background. The recipe uses the sign's `width` and `height`. If you change those later, write the old ones on the recipe, as in `<SignRecipe width="900" height="600">`, so the design is stretched to fit. `Data/DynamicSigns.xml` in this mod has an example for every sign.
 
 ## If a sign doesn't work
 

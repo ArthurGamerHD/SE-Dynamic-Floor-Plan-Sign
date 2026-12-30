@@ -76,13 +76,15 @@ namespace DynamicFloorPlanSign
 
             sendToOthers = false;
 
-            MyCubeBlock block;
-            if (!TryGetLookedAtFloorPlan(out block))
-                return;
-
             string text = trimmed.Length > COMMAND.Length
                 ? trimmed.Substring(COMMAND.Length).Trim()
                 : string.Empty;
+            if (TryExport(text))
+                return;
+
+            MyCubeBlock block;
+            if (!TryGetLookedAtFloorPlan(out block))
+                return;
 
             if (text.Length == 0)
             {
@@ -151,6 +153,22 @@ namespace DynamicFloorPlanSign
         bool TryGetLookedAtFloorPlan(out MyCubeBlock fat)
         {
             fat = null;
+            IMySlimBlock slim;
+            if (!TryGetLookedAtBlock(RAYCAST_FAIL, out slim))
+                return false;
+            if (!IsDynamicSign(slim))
+            {
+                Notify(RAYCAST_FAIL, MyFontEnum.Red);
+                return false;
+            }
+
+            fat = slim.FatBlock as MyCubeBlock;
+            return fat != null;
+        }
+
+        static bool TryGetLookedAtBlock(string fail, out IMySlimBlock slim)
+        {
+            slim = null;
             if (MyAPIGateway.Session == null || MyAPIGateway.Session.Camera == null)
             {
                 Notify("No camera available.", MyFontEnum.Red);
@@ -162,33 +180,26 @@ namespace DynamicFloorPlanSign
             IHitInfo hit;
             if (!MyAPIGateway.Physics.CastRay(from, to, out hit) || hit == null)
             {
-                Notify(RAYCAST_FAIL, MyFontEnum.Red);
+                Notify(fail, MyFontEnum.Red);
                 return false;
             }
 
             IMyCubeGrid grid = hit.HitEntity as IMyCubeGrid;
             if (grid == null)
             {
-                Notify(RAYCAST_FAIL, MyFontEnum.Red);
+                Notify(fail, MyFontEnum.Red);
                 return false;
             }
 
             Vector3I? cell = grid.RayCastBlocks(from, to);
             if (!cell.HasValue)
             {
-                Notify(RAYCAST_FAIL, MyFontEnum.Red);
+                Notify(fail, MyFontEnum.Red);
                 return false;
             }
 
-            IMySlimBlock slim = grid.GetCubeBlock(cell.Value);
-            if (!IsDynamicSign(slim))
-            {
-                Notify(RAYCAST_FAIL, MyFontEnum.Red);
-                return false;
-            }
-
-            fat = slim.FatBlock as MyCubeBlock;
-            return fat != null;
+            slim = grid.GetCubeBlock(cell.Value);
+            return slim != null;
         }
 
         void NotifyIfLocalSender(ulong sender, string message)

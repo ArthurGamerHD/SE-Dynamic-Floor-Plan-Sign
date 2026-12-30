@@ -3,7 +3,7 @@
      designs work on these blocks. subtype, texture, width and height are all a sign needs. -->
 <DynamicSigns>
   <Sign subtype="DynamicSign5x3" texture="DynamicSign_5x3_cm" width="1238" height="738">
-    <SignRecipe width="1238" height="738">
+    <SignRecipe>
       <Mask x="0" y="0" width="1238" height="738" sprite="Bases/WidePanel_Large_Mask" color="#00603E" />
       <Rect x="5" y="5" width="1228" height="728" color="#F0F0EC" radius="16.0" />
       <Rect x="10" y="10" width="1219" height="719" color="#00603E" radius="11.5" />
@@ -15,7 +15,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSign3x3" texture="DynamicSign_3x3_cm" width="738" height="738">
-    <SignRecipe width="738" height="738">
+    <SignRecipe>
       <Mask x="0" y="0" width="738" height="738" sprite="Bases/WidePanel_Large_Mask" color="#00603E" />
       <Rect x="5" y="5" width="728" height="728" color="#F0F0EC" radius="16.0" />
       <Rect x="10" y="10" width="719" height="719" color="#00603E" radius="11.5" />
@@ -27,7 +27,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSign2x3" texture="DynamicSign_2x3_cm" width="488" height="738">
-    <SignRecipe width="488" height="738">
+    <SignRecipe>
       <Mask x="0" y="0" width="488" height="738" sprite="Bases/WidePanel_Large_Mask" color="#003F87" />
       <Rect x="5" y="5" width="478" height="728" color="#F0F0EC" radius="16.0" />
       <Rect x="10" y="10" width="469" height="719" color="#003F87" radius="11.5" />
@@ -39,7 +39,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSign2x2" texture="DynamicSign_2x2_cm" width="600" height="600">
-    <SignRecipe width="600" height="600">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="600" sprite="Bases/WidePanel_Large_Mask" color="#F0F0EC" />
       <Rect x="6" y="6" width="588" height="588" color="#121212" radius="19.68" />
       <Rect x="12" y="12" width="577" height="577" color="#F0F0EC" radius="14.15" />
@@ -51,7 +51,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSignPanel" texture="DynamicSign_Panel_cm" width="600" height="348">
-    <SignRecipe width="600" height="348">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="348" sprite="Bases/WidePanel_Large_Mask" color="#00603E" />
       <Rect x="12" y="12" width="575" height="323" color="#F0F0EC" radius="40.38" />
       <Rect x="24" y="24" width="552" height="300" color="#00603E" radius="29.02" />
@@ -63,7 +63,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSignDiamond" texture="DynamicSign_Diamond_cm" width="600" height="600">
-    <SignRecipe width="600" height="600">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="600" sprite="Bases/WidePanel_Large_Mask" color="#F6BE0E" />
       <Rect x="95" y="95" width="410" height="410" color="#121212" radius="30.28" rotation="45" />
       <Rect x="105" y="105" width="390" height="390" color="#F6BE0E" radius="20.19" rotation="45" />
@@ -75,7 +75,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSignOctagon" texture="DynamicSign_Octagon_cm" width="600" height="600">
-    <SignRecipe width="600" height="600">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="600" sprite="Bases/WidePanel_Large_Mask" color="#B21820" />
       <Rect x="180" y="10" width="240" height="15" color="#F0F0EC" radius="0.0" rotation="0" />
       <Rect x="380" y="93" width="240" height="15" color="#F0F0EC" radius="0.0" rotation="315" />
@@ -89,7 +89,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSignCircle" texture="DynamicSign_Circle_cm" width="600" height="600">
-    <SignRecipe width="600" height="600">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="600" sprite="Bases/WidePanel_Large_Mask" color="#B21820" />
       <Mask x="66" y="66" width="469" height="469" sprite="Shapes/Disc" color="#F0F0EC" />
       <Rect x="186" y="117" width="229" height="366" color="#121212" radius="32.93" group="1" />
@@ -100,7 +100,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="DynamicSignTriangle" texture="DynamicSign_Triangle_cm" width="600" height="524">
-    <SignRecipe width="600" height="524">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="524" sprite="Bases/WidePanel_Large_Mask" color="#F0F0EC" />
       <Rect x="-25" y="486" width="650" height="45" color="#B21820" radius="0.0" rotation="0" />
       <Rect x="118" y="239" width="650" height="45" color="#B21820" radius="0.0" rotation="120" />
@@ -113,7 +113,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="SmallDynamicSignPanel" texture="DynamicSign_Panel_cm" width="600" height="348">
-    <SignRecipe width="600" height="348">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="348" sprite="Bases/WidePanel_Large_Mask" color="#00603E" />
       <Rect x="12" y="12" width="575" height="323" color="#F0F0EC" radius="40.38" />
       <Rect x="24" y="24" width="552" height="300" color="#00603E" radius="29.02" />
@@ -125,7 +125,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="SmallDynamicSignDiamond" texture="DynamicSign_Diamond_cm" width="600" height="600">
-    <SignRecipe width="600" height="600">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="600" sprite="Bases/WidePanel_Large_Mask" color="#F6BE0E" />
       <Rect x="95" y="95" width="410" height="410" color="#121212" radius="30.28" rotation="45" />
       <Rect x="105" y="105" width="390" height="390" color="#F6BE0E" radius="20.19" rotation="45" />
@@ -137,7 +137,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="SmallDynamicSignOctagon" texture="DynamicSign_Octagon_cm" width="600" height="600">
-    <SignRecipe width="600" height="600">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="600" sprite="Bases/WidePanel_Large_Mask" color="#B21820" />
       <Rect x="180" y="10" width="240" height="15" color="#F0F0EC" radius="0.0" rotation="0" />
       <Rect x="380" y="93" width="240" height="15" color="#F0F0EC" radius="0.0" rotation="315" />
@@ -151,7 +151,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="SmallDynamicSignCircle" texture="DynamicSign_Circle_cm" width="600" height="600">
-    <SignRecipe width="600" height="600">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="600" sprite="Bases/WidePanel_Large_Mask" color="#B21820" />
       <Mask x="66" y="66" width="469" height="469" sprite="Shapes/Disc" color="#F0F0EC" />
       <Rect x="186" y="117" width="229" height="366" color="#121212" radius="32.93" group="1" />
@@ -162,7 +162,7 @@
     </SignRecipe>
   </Sign>
   <Sign subtype="SmallDynamicSignTriangle" texture="DynamicSign_Triangle_cm" width="600" height="524">
-    <SignRecipe width="600" height="524">
+    <SignRecipe>
       <Mask x="0" y="0" width="600" height="524" sprite="Bases/WidePanel_Large_Mask" color="#F0F0EC" />
       <Rect x="-25" y="486" width="650" height="45" color="#B21820" radius="0.0" rotation="0" />
       <Rect x="118" y="239" width="650" height="45" color="#B21820" radius="0.0" rotation="120" />

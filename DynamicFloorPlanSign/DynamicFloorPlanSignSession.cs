@@ -34,6 +34,9 @@ namespace DynamicFloorPlanSign
         bool _registered;
         bool _startupReady;
         int _startupFramesRemaining;
+        // Chat fades: a notice made while the world loads waits until the player sees it.
+        const int NOTICE_DELAY_FRAMES = 180;
+        int _noticeFramesRemaining;
 
         public override void LoadData()
         {
@@ -81,6 +84,7 @@ namespace DynamicFloorPlanSign
             // Track everything now, but defer model regeneration until simulation has begun.
             _startupReady = false;
             _startupFramesRemaining = 2;
+            _noticeFramesRemaining = NOTICE_DELAY_FRAMES;
             _registered = true;
         }
 
@@ -121,6 +125,9 @@ namespace DynamicFloorPlanSign
 
             if (_startupReady)
                 ApplyPendingSignUpdates();
+
+            if (_noticeFramesRemaining > 0 && --_noticeFramesRemaining == 0)
+                ShowSignNotices();
         }
 
         protected override void UnloadData()
