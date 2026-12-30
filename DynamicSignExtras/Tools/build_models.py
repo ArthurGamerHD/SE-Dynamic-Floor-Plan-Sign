@@ -213,6 +213,11 @@ def sweep(profile, outline, material, density, back):
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
     # A circle's sides blend; an octagon's corners, and the frame's steps, do not.
     mesh.set_sharp_from_angle(angle=math.radians(30))
+    # The bevel around a cap is flatter than that: blended with it, the whole plate shades like a dome.
+    sharp = {key for polygon in list(mesh.polygons)[-len(caps):] for key in polygon.edge_keys}
+    for edge in mesh.edges:
+        if edge.key in sharp:
+            edge.use_edge_sharp = True
     return mesh
 
 
