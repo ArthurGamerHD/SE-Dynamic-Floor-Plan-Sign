@@ -25,6 +25,8 @@ namespace DynamicFloorPlanSign.Client.Rendering
         const int GLOSS_SAMPLES = 16;
         const string MASK_PREFIX = "SignFontMask_";
         const string SPRITE_PREFIX = "SignSprite_";
+        const int DDS_HEADER_BYTES = 148;
+        const int BC7_BLOCK_BYTES = 16;
 
         sealed class MaskJob
         {
@@ -181,7 +183,10 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return Failed.Contains(page);
         }
 
-        /// <summary>Forgets this session's textures; the files themselves are deleted with the models.</summary>
+        /// <summary>
+        /// Forgets this session's textures. The page textures' files are deleted with the models; the solid ones stay:
+        /// their names are the same in every session, and the renderer asks for them again while the next world loads.
+        /// </summary>
         public static void ClearSession()
         {
             Masks.Clear();
@@ -204,8 +209,8 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     return;
                 }
                 var bitmap = (SignFontBitmap)job.Page;
-                job.FileName = MASK_PREFIX + SafeFileName(FileStem(bitmap.Path)) + "_d" + bitmap.Font.MaskDilation
-                    + "_" + SafeFileName(bitmap.Font.Name) + ".dds";
+                job.FileName = PageFileName(MASK_PREFIX, bitmap.Path,
+                    bitmap.Key + "|" + bitmap.Font.Name + "|" + bitmap.Font.MaskDilation, "_alphamask");
 
                 byte[] source = ReadBitmapBytes(bitmap);
                 RawRgbaBitmap decoded = DdsDecoder.Decode(source);
@@ -235,12 +240,59 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 pixels[i * 4 + 3] = 255;
             }
             var options = new DdsEncodeOptions { Format = DdsOutputFormat.Bc7Typeless };
-            WriteStorageFile(job.FileName, DdsEncoder.Encode(bitmap, options), job.StorageType);
+            byte[] dds = DdsEncoder.Encode(bitmap, options);
+            ClearPlaceholderMips(dds, options);
+            WriteStorageFile(job.FileName, dds, job.StorageType);
+        }
+
+        // Until a texture has streamed in, the game draws the smaller half of its mips (MyFileTexture's low mip cache).
+        // A mask that coarse cuts blobs out of the sign; an empty one shows the bare plate. From a distance, those mips
+        // are only sampled where a whole symbol is a few pixels wide.
+        static void ClearPlaceholderMips(byte[] dds, DdsEncodeOptions options)
+        {
+            int height = BitConverter.ToInt32(dds, 12), width = BitConverter.ToInt32(dds, 16);
+            int mips = BitConverter.ToInt32(dds, 28);
+            int cached = Math.Max(mips / 2, 3);
+            if (width >> (mips - cached) < 4 || height >> (mips - cached) < 4)
+                cached++;
+
+            var black = new RawRgbaBitmap(4, 4);
+            for (int i = 3; i < black.Pixels.Length; i += 4)
+                black.Pixels[i] = 255;
+            byte[] block = DdsEncoder.Encode(black, options);
+            for (int i = PageBytes(width, height, Math.Max(1, mips - cached)); i < dds.Length; i++)
+                dds[i] = block[DDS_HEADER_BYTES + (i - DDS_HEADER_BYTES) % BC7_BLOCK_BYTES];
+        }
+
+        static int PageBytes(int width, int height, int mips)
+        {
+            int length = DDS_HEADER_BYTES;
+            for (int i = 0; i < mips; i++)
+                length += (Math.Max(1, width >> i) + 3) / 4 * ((Math.Max(1, height >> i) + 3) / 4) * BC7_BLOCK_BYTES;
+            return length;
+        }
+
+        // The game may have been closed while the file was being written.
+        static bool IsComplete(string fileName, Type storageType)
+        {
+            if (!MyAPIGateway.Utilities.FileExistsInLocalStorage(fileName, storageType))
+                return false;
+            byte[] dds;
+            using (BinaryReader reader = MyAPIGateway.Utilities.ReadBinaryFileInLocalStorage(fileName, storageType))
+                dds = RuntimeMwmBuilder.ReadAllBytes(reader);
+            return dds.Length > DDS_HEADER_BYTES && dds.Length ==
+                PageBytes(BitConverter.ToInt32(dds, 16), BitConverter.ToInt32(dds, 12), BitConverter.ToInt32(dds, 28));
+        }
+
+        static string PageFileName(string prefix, string path, string key, string part)
+        {
+            return prefix + SafeFileName(FileStem(path)) + "_" + RuntimeMwmBuilder.Fnv1A(key).ToString("X8") + "_" +
+                   RuntimeMwmBuilder.SessionStamp + part + ".dds";
         }
 
         static void GenerateSprite(MaskJob job, SignSpriteTexture sprite)
         {
-            job.FileName = SpriteFileName(sprite, "_alphamask");
+            job.FileName = PageFileName(SPRITE_PREFIX, sprite.Path, sprite.Key, "_alphamask");
             RawRgbaBitmap bitmap = SpritePixels.Load(sprite);
             byte[] pixels = bitmap.Pixels;
             var mask = new byte[bitmap.Width * bitmap.Height];
@@ -252,7 +304,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             }
             if (SignAtlasMap.HasColorSprite(sprite))
             {
-                WriteStorageFile(SpriteFileName(sprite, "_cm"),
+                WriteStorageFile(PageFileName(SPRITE_PREFIX, sprite.Path, sprite.Key, "_cm"),
                     DdsEncoder.Encode(bitmap, SpaceEngineersTextureProfiles.CreateTexture(SpaceEngineersTextureKind.ColorMetal)),
                     job.StorageType);
             }
@@ -262,13 +314,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         /// <summary>A mod sprite texture's colors, once <see cref="TryGetMask"/> has its alphamask.</summary>
         public static string SpriteColorMetal(SignSpriteTexture sprite)
         {
-            return RuntimeMwmBuilder.GetLocalStorageAbsolutePath(SpriteFileName(sprite, "_cm"));
-        }
-
-        static string SpriteFileName(SignSpriteTexture sprite, string part)
-        {
-            return SPRITE_PREFIX + SafeFileName(FileStem(sprite.Path)) + "_" + RuntimeMwmBuilder.Fnv1A(sprite.Key).ToString("X8") +
-                   part + ".dds";
+            return RuntimeMwmBuilder.GetLocalStorageAbsolutePath(PageFileName(SPRITE_PREFIX, sprite.Path, sprite.Key, "_cm"));
         }
 
         static void CompleteMask(MaskJob job)
@@ -364,11 +410,14 @@ namespace DynamicFloorPlanSign.Client.Rendering
             if (Solids.TryGetValue(fileName, out path))
                 return path;
 
-            RawRgbaBitmap solid = new RawRgbaBitmap(4, 4);
-            for (int y = 0; y < 4; y++)
-                for (int x = 0; x < 4; x++)
-                    solid.SetPixel(x, y, r, g, b, a);
-            WriteStorageFile(fileName, DdsEncoder.Encode(solid, SpaceEngineersTextureProfiles.CreateTexture(kind)), storageType);
+            if (!IsComplete(fileName, storageType))
+            {
+                RawRgbaBitmap solid = new RawRgbaBitmap(4, 4);
+                for (int y = 0; y < 4; y++)
+                    for (int x = 0; x < 4; x++)
+                        solid.SetPixel(x, y, r, g, b, a);
+                WriteStorageFile(fileName, DdsEncoder.Encode(solid, SpaceEngineersTextureProfiles.CreateTexture(kind)), storageType);
+            }
 
             path = RuntimeMwmBuilder.GetLocalStorageAbsolutePath(fileName);
             Solids[fileName] = path;

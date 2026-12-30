@@ -23,7 +23,17 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
         const string HIGHLIGHT_SECTION_NAME = "DynSignTextArea_section_1";
 
-        static readonly string[] GeneratedFilePatterns = { "*.mwm", "*.dds" };
+        static readonly string[] GeneratedFilePatterns = { "*.mwm", "SignSprite_*.dds", "SignFontMask_*.dds" };
+
+        // Part of the generated files' names. The renderer keeps models and textures by name after the world unloads and
+        // asks for them while the next one loads, before they are written again; a texture that failed to load then
+        // stays broken until the game restarts. A name of this session's own cannot have failed before.
+        internal static string SessionStamp { get; private set; } = NewSessionStamp();
+
+        static string NewSessionStamp()
+        {
+            return DateTime.UtcNow.Ticks.ToString("X");
+        }
 
         sealed class TagEntry
         {
@@ -340,49 +350,49 @@ namespace DynamicFloorPlanSign.Client.Rendering
         {
             ClearWarningCache();
             GlyphTextures.ClearSession();
+            SessionStamp = NewSessionStamp();
 
             if (DynamicFloorPlanSignSession.Headless || MyAPIGateway.Utilities.GamePaths == null)
                 return;
 
             // Do not trust only this session's in-memory list. Old game sessions, mod versions,
             // crashes, or disconnected clients may have left generated models behind. Scan this
-            // mod's entire LocalStorage scope for MWM cache files and delete every one.
-            string storageRoot = GetLocalStorageRoot();
-            List<string> files = new List<string>();
+            // mod's entire LocalStorage scope for them and delete every one.
             foreach (string pattern in GeneratedFilePatterns)
+                foreach (string file in FindStorageFiles(pattern))
+                    DeleteStorageFile(file, storageType);
+        }
+
+        static string[] FindStorageFiles(string pattern)
+        {
+            try
             {
-                try
-                {
-                    string[] found = PathUtils.GetFilesRecursively(storageRoot, pattern);
-                    if (found != null)
-                        files.AddRange(found);
-                }
-                catch (Exception e)
-                {
-                    VRage.Utils.MyLog.Default.WriteLineAndConsole(
-                        "[DynamicFloorPlanSign] failed to enumerate cached " + pattern + " files: " + e);
-                }
+                return PathUtils.GetFilesRecursively(GetLocalStorageRoot(), pattern) ?? new string[0];
             }
-
-            for (int i = 0; i < files.Count; i++)
+            catch (Exception e)
             {
-                string fullPath = files[i];
-                if (string.IsNullOrWhiteSpace(fullPath))
-                    continue;
+                VRage.Utils.MyLog.Default.WriteLineAndConsole(
+                    "[DynamicFloorPlanSign] failed to enumerate cached " + pattern + " files: " + e);
+                return new string[0];
+            }
+        }
 
-                string relativePath = MakeLocalStorageRelativePath(storageRoot, fullPath);
-                if (string.IsNullOrWhiteSpace(relativePath))
-                    continue;
+        static void DeleteStorageFile(string fullPath, Type storageType)
+        {
+            if (string.IsNullOrWhiteSpace(fullPath))
+                return;
+            string relativePath = MakeLocalStorageRelativePath(GetLocalStorageRoot(), fullPath);
+            if (string.IsNullOrWhiteSpace(relativePath))
+                return;
 
-                try
-                {
-                    MyAPIGateway.Utilities.DeleteFileInLocalStorage(relativePath, storageType);
-                }
-                catch (Exception e)
-                {
-                    VRage.Utils.MyLog.Default.WriteLineAndConsole(
-                        "[DynamicFloorPlanSign] failed to delete cached file '" + relativePath + "': " + e);
-                }
+            try
+            {
+                MyAPIGateway.Utilities.DeleteFileInLocalStorage(relativePath, storageType);
+            }
+            catch (Exception e)
+            {
+                VRage.Utils.MyLog.Default.WriteLineAndConsole(
+                    "[DynamicFloorPlanSign] failed to delete cached file '" + relativePath + "': " + e);
             }
         }
 
@@ -894,6 +904,20 @@ namespace DynamicFloorPlanSign.Client.Rendering
             w.Write(vertexCount);
             w.Write(tail);
             return w.ToArray();
+        }
+
+        static void SetLods(MwmContainer model, byte[] chunk)
+        {
+            TagEntry lods = model.Find("LODs");
+            if (lods == null)
+            {
+                int maxOffset = 0;
+                foreach (TagEntry tag in model.Tags)
+                    maxOffset = Math.Max(maxOffset, tag.Offset);
+                lods = new TagEntry { Name = "LODs", Offset = maxOffset + 1 };
+                model.Tags.Add(lods);
+            }
+            lods.Chunk = chunk;
         }
 
         static byte[] BuildEmptyLodsChunk()

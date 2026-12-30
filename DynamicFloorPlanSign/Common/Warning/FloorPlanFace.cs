@@ -11,6 +11,8 @@ namespace DynamicFloorPlanSign.Common.Warning
     /// </summary>
     internal static class FloorPlanFace
     {
+        // Names the template's LODs.
+        public const string TEMPLATE_MODEL = @"Models\Cubes\large\FloorPlanMaintenance.mwm";
         public const string TEMPLATE_PATH = @"Models\Cubes\large\FloorPlanMaintenance_LOD0.mwm";
         public const string ATLAS = "WarningSignsEaster";
         public const string SUBTYPE_PREFIX = "LargeBlockFloorPlanSign";

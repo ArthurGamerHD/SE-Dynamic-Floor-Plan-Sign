@@ -8,6 +8,10 @@ one above it (unscaled), then, per sprite and per font glyph, scaled so the shar
 the share it has at full resolution (Castano's coverage-preserving mipmaps, what texconv -keepcoverage does for alpha;
 it cannot be used here, the alphamask's coverage is gray, not alpha).
 
+The smallest levels are left empty. The game draws them alone until the texture has streamed in (its low mip cache),
+and a mask that coarse cuts blobs out of the signs; empty, it shows their bare plates. At a distance they are only
+sampled where a whole sprite is a few pixels wide.
+
 BC4 (one channel, as the vanilla alphamasks): 8 bytes a 4 x 4 block, half the BC7 file; every texel the nearest of the
 block's 8 levels.
 
@@ -84,6 +88,14 @@ def keep_coverage(plain, full, rects, shift):
     return out
 
 
+def placeholder_levels(width, height, levels):
+    """How many of the smallest levels the game keeps in its low mip cache (MyFileTexture.CreateTextureCacheItem)."""
+    count = max(levels // 2, 3)
+    if width >> (levels - count) < 4 or height >> (levels - count) < 4:
+        count += 1
+    return count
+
+
 def bc4(level):
     """BC4_UNORM blocks of one level (uint8 array), row-major blocks."""
     h, w = level.shape
@@ -136,6 +148,8 @@ def main():
         plain = downsample(plain)
         shift += 1
         levels.append(keep_coverage(plain, full, rects, shift))
+    for i in range(len(levels) - placeholder_levels(full.shape[1], full.shape[0], len(levels)), len(levels)):
+        levels[i] = np.zeros_like(levels[i])
     data = b''.join(bc4(np.clip(np.round(level), 0, 255).astype(np.uint8)) for level in levels)
     h, w = full.shape
     with open(args.out, 'wb') as f:
