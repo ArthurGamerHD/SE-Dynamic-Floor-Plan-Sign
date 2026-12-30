@@ -220,48 +220,12 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     mask[i] = pixels[i * 4 + 3];
 
                 mask = Dilate(mask, decoded.Width, decoded.Height, bitmap.Font.MaskDilation);
-                WriteMask(job, decoded, mask);
+                WriteStorageFile(job.FileName, AlphamaskDds.Encode(mask, decoded.Width, decoded.Height), job.StorageType);
             }
             catch (Exception e)
             {
                 job.Error = e;
             }
-        }
-
-        // Overwrites the bitmap's pixels.
-        static void WriteMask(MaskJob job, RawRgbaBitmap bitmap, byte[] mask)
-        {
-            byte[] pixels = bitmap.Pixels;
-            for (int i = 0; i < mask.Length; i++)
-            {
-                pixels[i * 4] = mask[i];
-                pixels[i * 4 + 1] = mask[i];
-                pixels[i * 4 + 2] = mask[i];
-                pixels[i * 4 + 3] = 255;
-            }
-            var options = new DdsEncodeOptions { Format = DdsOutputFormat.Bc7Typeless };
-            byte[] dds = DdsEncoder.Encode(bitmap, options);
-            ClearPlaceholderMips(dds, options);
-            WriteStorageFile(job.FileName, dds, job.StorageType);
-        }
-
-        // Until a texture has streamed in, the game draws the smaller half of its mips (MyFileTexture's low mip cache).
-        // A mask that coarse cuts blobs out of the sign; an empty one shows the bare plate. From a distance, those mips
-        // are only sampled where a whole symbol is a few pixels wide.
-        static void ClearPlaceholderMips(byte[] dds, DdsEncodeOptions options)
-        {
-            int height = BitConverter.ToInt32(dds, 12), width = BitConverter.ToInt32(dds, 16);
-            int mips = BitConverter.ToInt32(dds, 28);
-            int cached = Math.Max(mips / 2, 3);
-            if (width >> (mips - cached) < 4 || height >> (mips - cached) < 4)
-                cached++;
-
-            var black = new RawRgbaBitmap(4, 4);
-            for (int i = 3; i < black.Pixels.Length; i += 4)
-                black.Pixels[i] = 255;
-            byte[] block = DdsEncoder.Encode(black, options);
-            for (int i = PageBytes(width, height, Math.Max(1, mips - cached)); i < dds.Length; i++)
-                dds[i] = block[DDS_HEADER_BYTES + (i - DDS_HEADER_BYTES) % BC7_BLOCK_BYTES];
         }
 
         static int PageBytes(int width, int height, int mips)
@@ -308,7 +272,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     DdsEncoder.Encode(bitmap, SpaceEngineersTextureProfiles.CreateTexture(SpaceEngineersTextureKind.ColorMetal)),
                     job.StorageType);
             }
-            WriteMask(job, bitmap, mask);
+            WriteStorageFile(job.FileName, AlphamaskDds.Encode(mask, bitmap.Width, bitmap.Height), job.StorageType);
         }
 
         /// <summary>A mod sprite texture's colors, once <see cref="TryGetMask"/> has its alphamask.</summary>

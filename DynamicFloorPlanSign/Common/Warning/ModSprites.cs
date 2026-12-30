@@ -78,10 +78,11 @@ namespace DynamicFloorPlanSign.Common.Warning
             return "sprite|" + mod.Name + "|" + path.ToUpperInvariant();
         }
 
-        // Block compression needs sides in fours.
+        // Block compression needs sides in fours, also after the game has skipped up to two mips (low texture quality);
+        // Direct3D on Windows refuses other sizes.
         static int Padded(int side)
         {
-            return (side + 2 * MARGIN + 3) / 4 * 4;
+            return (side + 2 * MARGIN + 15) / 16 * 16;
         }
 
         /// <summary>Reads the picture's size only: the server has no use for the rest.</summary>
