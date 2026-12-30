@@ -1,5 +1,5 @@
 """Draws the demo signs' faces (PNG), one texture over each sign's whole plate: the sign's colors and border with the
-vanilla LCDs' "this side up" mark on them (STOP on the octagon), or sample highway wording instead.
+vanilla LCDs' "this side up" mark on them (STOP on the octagon, nothing on the triangle), or sample highway wording instead.
 
 usage: python3 make_textures.py [--highway] [out folder]
 """
@@ -29,8 +29,8 @@ COLORS = {"5x3": (GREEN, WHITE, 192), "3x3": (GREEN, WHITE, 256), "2x3": (BLUE, 
           "Panel": (GREEN, WHITE, 512), "Diamond": (YELLOW, BLACK, 512), "Octagon": (RED, WHITE, 512),
           "Circle": (RED, BLACK, 512),
           "Triangle": (WHITE, BLACK, 512)}
-# The triangle's border; the mark on it: its height and how far under the sign's centre it is, where the plate is wide.
-TRIANGLE_LINE, TRIANGLE_MARK, TRIANGLE_DROP = 0.15, 0.9, 0.36
+# The triangle's border.
+TRIANGLE_LINE = 0.15
 
 # The octagon's wording, in the sign editor's terms: heights in pixels of its 600 px design.
 STOP = {"text": "STOP", "font": "SignBold", "height": 210, "scale": 0.6, "tracking": 0.085}
@@ -141,14 +141,14 @@ class Face:
         self.draw.polygon([((cx + turn(x, y)[0] * size) * self.s, (cy + turn(x, y)[1] * size) * self.s)
                            for x, y in points], color or self.ink)
 
-    def this_side_up(self, height, drop=0.0):
-        """The vanilla screen's mark in the sign's ink, its outline this high (metres), centred or this far under."""
+    def this_side_up(self, height):
+        """The vanilla screen's mark in the sign's ink, its outline this high (metres), centred."""
         mark = Image.open(SCREEN_AREA).convert("L")
         mark = mark.crop(mark.point(lambda v: 255 if v > 24 else 0).getbbox())
         size = (round(height * self.s * mark.width / mark.height), round(height * self.s))
         mark = mark.resize(size, Image.LANCZOS)
         x, y = ((a - b) // 2 for a, b in zip(self.image.size, size))
-        self.image.paste(self.ink, (x, y + round(drop * self.s)), mark)
+        self.image.paste(self.ink, (x, y), mark)
 
     def save(self, path):
         image = self.image.resize(self.size, Image.LANCZOS).convert("RGBA")
@@ -182,7 +182,7 @@ def draw_default(sign):
         return draw_octagon(sign)
     f = base(sign)
     if sign.shape == "triangle":
-        f.this_side_up(TRIANGLE_MARK, TRIANGLE_DROP)
+        # Its shape already says which side is up.
         return f
     # As high as the outline fits, whatever the shape.
     f.this_side_up({"rect": 0.78 * min(f.w, f.h), "diamond": 1.2, "circle": 1.45}[sign.shape])

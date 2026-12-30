@@ -7,8 +7,8 @@ import math
 import os
 from xml.sax.saxutils import quoteattr
 
-from make_textures import (COLORS, FRAME, HERE, MARGIN, RED, STOP, STOP_DESIGN, TRIANGLE_DROP, TRIANGLE_LINE, TRIANGLE_MARK,
-                           WHITE, layout)
+from make_textures import (COLORS, FRAME, HERE, MARGIN, RED, STOP, STOP_DESIGN, TRIANGLE_LINE, WHITE,
+                           layout)
 from signs import SIGNS, SMALL_SIGNS, TRIANGLE_RADIUS, triangle_corners
 
 OUTPUT = os.path.join(HERE, "..", "Content", "Data", "DynamicSigns.xml")
@@ -78,7 +78,6 @@ def recipe(sign, width, height, scale):
             r.box(2 * math.sqrt(3) * (apothem + bleed) * scale, (TRIANGLE_LINE + bleed) * scale, RED,
                   cx=width / 2 + away * math.sin(turn), cy=height / 2 + middle * scale + away * math.cos(turn),
                   rotation=angle)
-        mark(r, ink, plate, TRIANGLE_MARK * scale, TRIANGLE_DROP * scale)
         return r.layers
     if sign.shape == "octagon":
         assert width == STOP_DESIGN
@@ -89,9 +88,9 @@ def recipe(sign, width, height, scale):
     return r.layers
 
 
-def mark(r, ink, plate, height, drop=0.0):
+def mark(r, ink, plate, height):
     """The vanilla screen's "this side up" mark (ScreenArea_cm), measured off it: shares of its outline's height."""
-    cx, cy, line = r.w / 2, r.h / 2 + drop, max(2.0, height * 0.012)
+    cx, cy, line = r.w / 2, r.h / 2, max(2.0, height * 0.012)
     width, radius = 0.625 * height, 0.09 * height
     r.box(width, height, ink, radius, cy=cy, group=1)
     r.box(width - 2 * line, height - 2 * line, plate, radius - line, cy=cy, group=1)

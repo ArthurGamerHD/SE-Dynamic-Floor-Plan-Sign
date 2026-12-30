@@ -109,11 +109,6 @@
       <Rect x="-25" y="486" width="650" height="45" color="#B21820" radius="0.0" rotation="0" />
       <Rect x="118" y="239" width="650" height="45" color="#B21820" radius="0.0" rotation="120" />
       <Rect x="-168" y="239" width="650" height="45" color="#B21820" radius="0.0" rotation="240" />
-      <Rect x="229" y="239" width="142" height="227" color="#121212" radius="20.44" group="1" />
-      <Rect x="232" y="242" width="137" height="222" color="#F0F0EC" radius="17.72" group="1" />
-      <Mask x="259" y="298" width="32" height="86" sprite="Catalog/warning_arrow_up" color="#121212" group="1" />
-      <Mask x="309" y="298" width="32" height="86" sprite="Catalog/warning_arrow_up" color="#121212" group="1" />
-      <Rect x="254" y="398" width="93" height="15" color="#121212" radius="2.27" group="1" />
     </SignRecipe>
   </Sign>
   <Sign subtype="SmallDynamicSignPanel" texture="DynamicSign_Panel_cm" width="600" height="348">
@@ -171,11 +166,6 @@
       <Rect x="-25" y="486" width="650" height="45" color="#B21820" radius="0.0" rotation="0" />
       <Rect x="118" y="239" width="650" height="45" color="#B21820" radius="0.0" rotation="120" />
       <Rect x="-168" y="239" width="650" height="45" color="#B21820" radius="0.0" rotation="240" />
-      <Rect x="229" y="239" width="142" height="227" color="#121212" radius="20.44" group="1" />
-      <Rect x="232" y="242" width="137" height="222" color="#F0F0EC" radius="17.72" group="1" />
-      <Mask x="259" y="298" width="32" height="86" sprite="Catalog/warning_arrow_up" color="#121212" group="1" />
-      <Mask x="309" y="298" width="32" height="86" sprite="Catalog/warning_arrow_up" color="#121212" group="1" />
-      <Rect x="254" y="398" width="93" height="15" color="#121212" radius="2.27" group="1" />
     </SignRecipe>
   </Sign>
 </DynamicSigns>
