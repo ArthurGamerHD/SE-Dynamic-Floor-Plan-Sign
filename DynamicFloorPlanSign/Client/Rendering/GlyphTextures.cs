@@ -5,8 +5,10 @@ using Adk.Image;
 using Adk.Image.Dds;
 using Adk.Utils;
 using DynamicFloorPlanSign.Common.Fonts;
+using DynamicFloorPlanSign.Common.Warning;
 using Sandbox.ModAPI;
 using VRage.Utils;
+using VRageMath;
 
 namespace DynamicFloorPlanSign.Client.Rendering
 {
@@ -14,7 +16,12 @@ namespace DynamicFloorPlanSign.Client.Rendering
     {
         const string COLOR_METAL_FILE = "SignGlyph_cm.dds";
         const string ADD_MAPS_FILE = "SignGlyph_add.dds";
-        const string NORMAL_GLOSS_FILE = "SignGlyph_ng.dds";
+        const string NORMAL_GLOSS_PREFIX = "SignGlyph_ng_";
+        // The vanilla sign atlas's average, for a face whose own gloss cannot be read.
+        const byte DEFAULT_GLOSS = 200;
+        // Gloss is averaged over the face, so a small mip gives the same as the full texture.
+        const int GLOSS_MIP_SIDE = 128;
+        const int GLOSS_SAMPLES = 16;
         const string MASK_PREFIX = "SignFontMask_";
 
         sealed class MaskJob
@@ -41,9 +48,91 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return EnsureSolid(ADD_MAPS_FILE, 255, 0, 255, 0, SpaceEngineersTextureKind.Add, storageType);
         }
 
-        public static string NormalGloss(Type storageType)
+        /// <summary>Flat normals with one gloss: the one the sign's own face has.</summary>
+        public static string NormalGloss(byte gloss, Type storageType)
         {
-            return EnsureSolid(NORMAL_GLOSS_FILE, 128, 128, 255, 200, SpaceEngineersTextureKind.NormalGloss, storageType);
+            return EnsureSolid(NORMAL_GLOSS_PREFIX + gloss.ToString("X2") + ".dds", 128, 128, 255, gloss,
+                SpaceEngineersTextureKind.NormalGloss, storageType);
+        }
+
+        /// <summary>
+        /// The average gloss of a NormalGloss texture over the given triangles (three texture coordinates each).
+        /// </summary>
+        public static byte DetectGloss(string texture, WarningSignInfo info, Vector2[] triangles)
+        {
+            try
+            {
+                byte[] data = ReadTexture(texture, info);
+                DdsDecoder.DdsInfo dds;
+                string failure;
+                if (!DdsDecoder.TryReadInfo(data, out dds, out failure))
+                    throw new NotSupportedException(failure);
+
+                int offset = dds.DataOffset, width = dds.Width, height = dds.Height;
+                for (int mip = 1; mip < dds.MipCount && Math.Max(width, height) > GLOSS_MIP_SIDE; mip++)
+                {
+                    int size;
+                    if (!DdsDecoder.TryGetMipByteCount(dds, width, height, out size))
+                        throw new NotSupportedException("Unknown mip size.");
+                    offset += size;
+                    width = Math.Max(1, width / 2);
+                    height = Math.Max(1, height / 2);
+                }
+                var pixels = new byte[width * height * 4];
+                if (!DdsDecoder.TryDecodeMip(data, offset, dds, width, height, pixels, width * 4, out failure))
+                    throw new NotSupportedException(failure);
+
+                double sum = 0, weight = 0;
+                for (int t = 0; t + 2 < triangles.Length; t += 3)
+                {
+                    Vector2 a = triangles[t], ab = triangles[t + 1] - a, ac = triangles[t + 2] - a;
+                    double area = Math.Abs(ab.X * ac.Y - ab.Y * ac.X);
+                    for (int i = 0; i < GLOSS_SAMPLES; i++)
+                    {
+                        for (int j = 0; i + j < GLOSS_SAMPLES; j++)
+                        {
+                            Vector2 uv = a + ab * ((i + 1f / 3f) / GLOSS_SAMPLES) + ac * ((j + 1f / 3f) / GLOSS_SAMPLES);
+                            sum += pixels[(Texel(uv.Y, height) * width + Texel(uv.X, width)) * 4 + 3] * area;
+                            weight += area;
+                        }
+                    }
+                }
+                if (weight <= 0)
+                    throw new InvalidOperationException("The face has no area in the texture.");
+                return (byte)Math.Round(sum / weight);
+            }
+            catch (Exception e)
+            {
+                LogHelper.Log(MyLogSeverity.Warning, "could not read the gloss of a sign's face from '" + texture + "': " + e.Message);
+                return DEFAULT_GLOSS;
+            }
+        }
+
+        // Textures repeat past 0..1.
+        static int Texel(float coordinate, int size)
+        {
+            return Math.Min(size - 1, (int)((coordinate - Math.Floor(coordinate)) * size));
+        }
+
+        static byte[] ReadTexture(string texture, WarningSignInfo info)
+        {
+            if (string.IsNullOrEmpty(texture))
+                throw new FileNotFoundException("The material names no NormalGloss texture.");
+            string file = texture;
+            if (info.IsThirdParty)
+            {
+                // ModTexturePath made it absolute when it is the mod's own.
+                string root = info.Mod.GetPath();
+                if (file.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    file = file.Substring(root.Length).TrimStart('\\', '/').Replace('\\', '/');
+            }
+            BinaryReader reader = file.Length != texture.Length
+                ? MyAPIGateway.Utilities.ReadBinaryFileInModLocation(file, info.Mod)
+                : MyAPIGateway.Utilities.ReadBinaryFileInGameContent(file);
+            if (reader == null)
+                throw new FileNotFoundException("Texture not found: " + texture);
+            using (reader)
+                return RuntimeMwmBuilder.ReadAllBytes(reader);
         }
 
         /// <summary>A solid ColorMetal texture of one color (0xRRGGBB, metalness 0): a warning sign layer's tint.</summary>

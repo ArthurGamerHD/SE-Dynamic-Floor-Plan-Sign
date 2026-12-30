@@ -47,7 +47,7 @@ namespace DynamicFloorPlanSign.Common.Warning
 
         /// <summary>
         /// Gives a floor plan design its background, as warning signs have a base: the bottom layer, exactly on the
-        /// plate, unturned and ungrouped, in its color (the vanilla yellow when it has none); any other copy goes.
+        /// plate, turned only as the design is and ungrouped, in its color (the vanilla yellow when it has none); any other copy goes.
         /// </summary>
         public static void EnsureBackground(WarningDesignXml design)
         {
@@ -61,10 +61,16 @@ namespace DynamicFloorPlanSign.Common.Warning
                 design.Layers.RemoveAt(i);
             }
             // Plate units on the design's own size (the floor plan face's, unless a design was stretched onto it).
-            float sx = design.Width / (float)FloorPlanFace.DESIGN_WIDTH, sy = design.Height / (float)FloorPlanFace.DESIGN_HEIGHT;
+            bool quarter = design.Turn == 90 || design.Turn == 270;
+            var plate = new WarningDesignXml
+            {
+                Width = quarter ? design.Height : design.Width,
+                Height = quarter ? design.Width : design.Height
+            };
+            float sx = plate.Width / (float)FloorPlanFace.DESIGN_WIDTH, sy = plate.Height / (float)FloorPlanFace.DESIGN_HEIGHT;
             int left = Round(FloorPlanFace.ToDesignX(FloorPlanFace.PLATE_X_MIN) * sx);
             int top = Round(FloorPlanFace.ToDesignY(FloorPlanFace.PLATE_Y_MAX) * sy);
-            design.Layers.Insert(0, new WarningMaskLayerXml
+            plate.Layers.Add(new WarningMaskLayerXml
             {
                 Sprite = FloorPlanFace.BACKGROUND_SPRITE,
                 Color = string.IsNullOrEmpty(color) ? FloorPlanFace.BACKGROUND_COLOR : color,
@@ -73,6 +79,8 @@ namespace DynamicFloorPlanSign.Common.Warning
                 Width = Round(FloorPlanFace.ToDesignX(FloorPlanFace.PLATE_X_MAX) * sx) - left,
                 Height = Round(FloorPlanFace.ToDesignY(FloorPlanFace.PLATE_Y_MIN) * sy) - top
             });
+            WarningDesignCodec.TurnUpright(plate, design.Turn);
+            design.Layers.Insert(0, plate.Layers[0]);
         }
 
         /// <summary>The design a classic label draws; null when nothing is left to draw.</summary>
@@ -211,7 +219,7 @@ namespace DynamicFloorPlanSign.Common.Warning
         /// </summary>
         public static string ToClassic(WarningDesignXml design)
         {
-            if (design == null)
+            if (design == null || design.Turn != 0)
                 return null;
             var lines = new List<WarningTextLayerXml>();
             WarningImageLayerXml left = null, right = null;

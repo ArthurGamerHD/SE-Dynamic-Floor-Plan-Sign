@@ -70,9 +70,10 @@ namespace DynamicFloorPlanSign.Client.Editor
             _state.GridId = block.CubeGrid.EntityId;
             _state.IsolateBlock(0, block.Position);
             // The face's geometry: the model itself, or the LOD0 its GeometryDataAsset names (the toolkit's reader does
-            // not follow that link); a floor plan sign's is the bare template, built here, so it goes as its bytes. The
+            // not follow that link); a floor plan sign's is the bare template, built here, and another mod's is out of the
+            // toolkit's reach, so they go as their bytes. The
             // face and the design's mesh are placed from this same geometry.
-            if (_face != null && (info.IsFloorPlan
+            if (_face != null && (info.IsFloorPlan || info.IsThirdParty
                     ? _sign.SetModel(RuntimeMwmBuilder.GetFaceGeometryBytes(_face))
                     : _sign.SetModel(_face.GeometryPath, 0)))
             {
@@ -113,7 +114,11 @@ namespace DynamicFloorPlanSign.Client.Editor
         /// <summary>Shows <paramref name="design"/> (normalized) on the sign; null shows the bare sign.</summary>
         public void SetDesign(WarningDesignXml design)
         {
+            int turn = _designXml != null ? _designXml.Turn : 0;
             _designXml = design;
+            // The 2D view keeps the design upright: turned on the plate, the camera turns with it.
+            if (_flat && design != null && design.Turn != turn)
+                ResetView();
             RebuildMesh();
             _flatDirty = true;
         }
@@ -159,7 +164,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             // In 2D the frozen frame is of the bare sign: the design is painted over it instead.
             List<RuntimeMwmBuilder.WarningQuad> quads = _flat || _designXml == null || _face == null
                 ? null
-                : RuntimeMwmBuilder.BuildWarningQuads(_designXml, _info);
+                : RuntimeMwmBuilder.BuildPreviewQuads(_designXml, _info, _face);
             SignPixelSampler sampler;
             if (quads == null || !SignPixelSampler.TryCreate(quads, () => _meshPending = true, out sampler))
             {
@@ -236,7 +241,7 @@ namespace DynamicFloorPlanSign.Client.Editor
                 return;
             List<RuntimeMwmBuilder.WarningQuad> quads = _designXml == null
                 ? null
-                : RuntimeMwmBuilder.BuildWarningQuads(_designXml, _info);
+                : RuntimeMwmBuilder.BuildPreviewQuads(_designXml, _info, _face);
             SignPixelSampler atlas;
             if (!SignPixelSampler.TryCreate(quads, () => _flatDirty = true, out atlas))
                 return;
@@ -259,7 +264,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         {
             if (_designXml == null || _face == null || side <= 0)
                 return null;
-            List<RuntimeMwmBuilder.WarningQuad> quads = RuntimeMwmBuilder.BuildWarningQuads(_designXml, _info);
+            List<RuntimeMwmBuilder.WarningQuad> quads = RuntimeMwmBuilder.BuildPreviewQuads(_designXml, _info, _face);
             SignPixelSampler sampler;
             if (!SignPixelSampler.TryCreate(quads, null, out sampler))
                 return null;
@@ -539,7 +544,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             double u = (ao * bb - bo * ab) / det, v = (bo * aa - ao * ab) / det;
             float size = WarningSignCatalog.VanillaAtlasSize;
             float x, y;
-            _info.AtlasToDesign((float)(u * size), (float)(v * size), _designXml.Width, _designXml.Height, out x, out y);
+            _info.AtlasToDesign((float)(u * size), (float)(v * size), _designXml, out x, out y);
             point = new Vector2(x, y);
             return true;
         }

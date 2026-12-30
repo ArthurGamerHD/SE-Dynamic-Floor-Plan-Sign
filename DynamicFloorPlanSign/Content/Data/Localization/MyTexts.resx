@@ -131,7 +131,7 @@
     <value>Solid</value>
   </data>
   <data name="DynamicFloorPlanSign_Sprite_Shapes_Disc" xml:space="preserve">
-    <value>Disc</value>
+    <value>Circle</value>
   </data>
   <data name="DynamicFloorPlanSign_SpritePart_icon" xml:space="preserve">
     <value>{0}</value>

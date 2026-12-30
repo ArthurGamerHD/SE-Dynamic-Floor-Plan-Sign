@@ -53,6 +53,8 @@ namespace DynamicFloorPlanSign
                 LogHelper.Log(MyLogSeverity.Error, "failed to load the sign atlas map; warning signs stay vanilla: " + e);
             }
 
+            ThirdPartySigns.Load(ModContext.ModItem);
+
             // The design editor draws through the Acrux UI mod when the world has it (clients only).
             SignEditorUi.Connect(ModContext.ModItem);
             if (!Headless)
@@ -164,6 +166,7 @@ namespace DynamicFloorPlanSign
 
             SignFonts.Unload();
             SignAtlasMap.Unload();
+            WarningSignCatalog.ClearThirdParty();
 
             _tracked.Clear();
             _trackedGrids.Clear();

@@ -716,26 +716,29 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
         static void ReadPosition(ulong packed, out float x, out float y, out float z)
         {
-            x = HalfToFloat((ushort)(packed & 0xffff));
-            y = HalfToFloat((ushort)((packed >> 16) & 0xffff));
-            z = HalfToFloat((ushort)((packed >> 32) & 0xffff));
+            float scale = PositionScale(packed);
+            x = HalfToFloat((ushort)(packed & 0xffff)) * scale;
+            y = HalfToFloat((ushort)((packed >> 16) & 0xffff)) * scale;
+            z = HalfToFloat((ushort)((packed >> 32) & 0xffff)) * scale;
         }
 
-        static ulong PackPosition(ulong source, float x, float y, float z)
+        // The game stores a position divided by the whole meters of its largest coordinate, and that divisor as w
+        // (VRage.Import.PositionPacker): 1 on every model that stays within two meters of its center.
+        static float PositionScale(ulong packed)
         {
-            ulong packed = source & 0xffff000000000000UL;
-            packed |= FloatToHalf(x);
-            packed |= (ulong)FloatToHalf(y) << 16;
-            packed |= (ulong)FloatToHalf(z) << 32;
-            return packed;
+            float w = HalfToFloat((ushort)(packed >> 48));
+            return w > 0f ? w : 1f;
         }
 
+        // With the source vertex's scale, not the position's own: both then round their depth alike, so the thin steps
+        // between the layers and the face hold.
         static void WritePosition(ByteWriter w, float x, float y, float z, ulong source)
         {
+            float scale = PositionScale(source);
             ulong packed = source & 0xffff000000000000UL;
-            packed |= FloatToHalf(x);
-            packed |= (ulong)FloatToHalf(y) << 16;
-            packed |= (ulong)FloatToHalf(z) << 32;
+            packed |= FloatToHalf(x / scale);
+            packed |= (ulong)FloatToHalf(y / scale) << 16;
+            packed |= (ulong)FloatToHalf(z / scale) << 32;
             w.Write(packed);
         }
 

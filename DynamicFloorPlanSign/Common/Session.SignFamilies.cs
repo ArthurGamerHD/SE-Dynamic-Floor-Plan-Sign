@@ -104,6 +104,8 @@ namespace DynamicFloorPlanSign
         {
             if (info == null)
                 return string.Empty;
+            if (info.IsThirdParty)
+                return info.DefaultDesign == null ? string.Empty : NormalizeFor(info, WarningDesignCodec.Serialize(info.DefaultDesign));
             string key = (info.IsFloorPlan ? "floorplan:" : "warning:") + info.Template;
             string design;
             if (WarningTemplates.TryGetValue(key, out design))

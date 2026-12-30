@@ -38,6 +38,9 @@
                   <Button Classes="add-menu-item" Command="{Binding AddBoxCommand}">
                     <TextBlock Classes="dialog-text" Text="Box" />
                   </Button>
+                  <Button Classes="add-menu-item" Command="{Binding AddCircleCommand}">
+                    <TextBlock Classes="dialog-text" Text="Circle" />
+                  </Button>
                   <!-- Floor plan signs: the classic chevron in its brackets, grouped. -->
                   <Button Classes="add-menu-item" Command="{Binding AddMarkerCommand}" IsVisible="{Binding CanAddMarker}">
                     <TextBlock Classes="dialog-text" Text="Marker" />
@@ -259,7 +262,7 @@
                 <TextBlock Classes="dialog-text" Text="Ungroup" />
               </Button>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanResize}" HorizontalAlignment="Center">
               <Button Classes="dialog-button" Command="{Binding DuplicateCommand}">
                 <TextBlock Classes="dialog-text" Text="Duplicate" />
               </Button>
@@ -273,6 +276,23 @@
     </ScrollViewer>
 
     <!-- Actions -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="0 12 14 0"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+      <Button Classes="turn-button" Command="{Binding TurnBaseLeftCommand}" ToolTip.Tip="Turn left 90">
+        <Border Classes="turn-icon">
+          <Border.OpacityMask>
+            <ImageBrush Source="DynamicSign_RotateLeft" Stretch="Uniform" />
+          </Border.OpacityMask>
+        </Border>
+      </Button>
+      <Button Classes="turn-button" Command="{Binding TurnBaseRightCommand}" ToolTip.Tip="Turn right 90">
+        <Border Classes="turn-icon">
+          <Border.OpacityMask>
+            <ImageBrush Source="DynamicSign_RotateRight" Stretch="Uniform" />
+          </Border.OpacityMask>
+        </Border>
+      </Button>
+    </StackPanel>
     <Grid Grid.Row="2" Grid.Column="1" Margin="0 12 20 0">
       <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
         <Button Classes="dialog-button" Command="{Binding RevertCommand}">

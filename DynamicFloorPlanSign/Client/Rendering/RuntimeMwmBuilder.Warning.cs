@@ -27,10 +27,14 @@ namespace DynamicFloorPlanSign.Client.Rendering
         // past the sign's housing (the floor plan's stands 6 cm out), where the use ray meets the block.
         const float WARNING_DETECTOR_BEHIND = 0.02f;
         const float WARNING_DETECTOR_FRONT = 0.30f;
+        // Past the face on every side: over the frame, which is part of the sign too.
+        const float WARNING_DETECTOR_MARGIN = 0.10f;
 
         static readonly Dictionary<string, string> WarningModelCache = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly Dictionary<string, string> WarningDetectorCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         static readonly Dictionary<string, WarningFace> WarningFaces = new Dictionary<string, WarningFace>(StringComparer.OrdinalIgnoreCase);
+        // Other mods' models copied to this mod's storage this session, by mod and file.
+        static readonly Dictionary<string, string> ModModelCopies = new Dictionary<string, string>(StringComparer.Ordinal);
         static readonly Dictionary<string, byte[]> WarningGeometry = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
@@ -41,6 +45,8 @@ namespace DynamicFloorPlanSign.Client.Rendering
         {
             public string GeometryPath;
             public string MaterialName;
+            /// <summary>The gloss of the face's own texture, which a design's paint takes over.</summary>
+            public byte Gloss;
             public int SourceVertex;
             public Vector3 Origin, AxisU, AxisV, Toward;
             /// <summary>One layer step along <see cref="Toward"/>, in meters.</summary>
@@ -50,10 +56,14 @@ namespace DynamicFloorPlanSign.Client.Rendering
             /// place on the model a design can show. Layers past it are cut off (<see cref="WarningPlate"/>).
             /// </summary>
             public Vector2[] PlateUvs;
-            /// <summary>The plate's triangles in the sign part: the offsets of their first index.</summary>
-            public int[] PlateTriangleOffsets;
-            /// <summary>The plate's triangles' vertices, three per triangle, in the order of <see cref="PlateUvs"/>.</summary>
-            public int[] PlateVertices;
+            /// <summary>
+            /// Everything a base colors: the plate's triangles, then the beveled rim's around it. The offsets of their
+            /// first index in the sign part, and three corners per triangle: vertex, texture coordinates, position.
+            /// </summary>
+            public int[] SurfaceTriangleOffsets;
+            public int[] SurfaceVertices;
+            public Vector2[] SurfaceUvs;
+            public Vector3[] SurfacePositions;
             /// <summary>
             /// More of the face a design may draw on besides the plate (three corners per triangle, as the face's own
             /// texture coordinates would place them): the floor plan frame's footprint, taken out of the model.
@@ -78,11 +88,12 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 return Origin + AxisU * u + AxisV * v;
             }
 
-            /// <summary>The plate in <paramref name="design"/>'s pixels (cached for the last design size).</summary>
+            /// <summary>The plate in <paramref name="design"/>'s pixels (cached for the last design size and turn).</summary>
             public WarningPlate GetPlate(WarningSignInfo info, WarningDesignXml design)
             {
-                if (_plate == null || _plate.DesignWidth != design.Width || _plate.DesignHeight != design.Height)
-                    _plate = new WarningPlate(this, info, design.Width, design.Height);
+                if (_plate == null || _plate.DesignWidth != design.Width || _plate.DesignHeight != design.Height ||
+                    _plate.Turn != design.Turn)
+                    _plate = new WarningPlate(this, info, design);
                 return _plate;
             }
         }
@@ -99,17 +110,21 @@ namespace DynamicFloorPlanSign.Client.Rendering
             const int MAX_MASK_SIDE = 2048;
             readonly float MASK_SCALE;
 
-            public readonly int DesignWidth, DesignHeight;
+            public readonly int DesignWidth, DesignHeight, Turn;
             /// <summary>Corners of the triangles a design may draw on (the plate's and any extra), three per triangle.</summary>
             public readonly Vector2[] Triangles;
             /// <summary>The plate's own extent (what a base must cover to replace the face).</summary>
             public BoundingBox2 PlateBounds;
             readonly BoundingBox2[] _bounds;
             readonly bool[] _mask;
+            // The plate and its rim, as seen from the front.
+            readonly bool[] _surfaceMask;
             readonly int _maskWidth, _maskHeight;
 
-            public WarningPlate(WarningFace face, WarningSignInfo info, int designWidth, int designHeight)
+            public WarningPlate(WarningFace face, WarningSignInfo info, WarningDesignXml design)
             {
+                int designWidth = design.Width, designHeight = design.Height;
+                Turn = design.Turn;
                 DesignWidth = designWidth;
                 DesignHeight = designHeight;
                 MASK_SCALE = Math.Min(MAX_MASK_SCALE, MAX_MASK_SIDE / (float)Math.Max(1, Math.Max(designWidth, designHeight)));
@@ -122,7 +137,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 {
                     Vector2 uv = i < plate.Length ? plate[i] : extra[i - plate.Length];
                     float x, y;
-                    info.AtlasToDesign(uv.X * size, uv.Y * size, designWidth, designHeight, out x, out y);
+                    info.AtlasToDesign(uv.X * size, uv.Y * size, design, out x, out y);
                     Triangles[i] = new Vector2(x, y);
                     if (i < plate.Length)
                         PlateBounds.Include(Triangles[i]);
@@ -141,20 +156,40 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 _maskHeight = Math.Max(1, (int)Math.Ceiling(designHeight * MASK_SCALE));
                 _mask = new bool[_maskWidth * _maskHeight];
                 for (int t = 0; t < _bounds.Length; t++)
+                    Fill(_mask, Triangles[t * 3], Triangles[t * 3 + 1], Triangles[t * 3 + 2]);
+                _surfaceMask = (bool[])_mask.Clone();
+                Vector3[] surface = face.SurfacePositions ?? new Vector3[0];
+                var corners = new Vector2[3];
+                for (int i = plate.Length; i + 2 < surface.Length; i += 3)
                 {
-                    BoundingBox2 box = _bounds[t];
-                    int x0 = Math.Max(0, (int)Math.Floor(box.Min.X * MASK_SCALE));
-                    int y0 = Math.Max(0, (int)Math.Floor(box.Min.Y * MASK_SCALE));
-                    int x1 = Math.Min(_maskWidth - 1, (int)Math.Ceiling(box.Max.X * MASK_SCALE));
-                    int y1 = Math.Min(_maskHeight - 1, (int)Math.Ceiling(box.Max.Y * MASK_SCALE));
-                    for (int y = y0; y <= y1; y++)
+                    for (int c = 0; c < 3; c++)
                     {
-                        for (int x = x0; x <= x1; x++)
-                        {
-                            var p = new Vector2((x + 0.5f) / MASK_SCALE, (y + 0.5f) / MASK_SCALE);
-                            if (InTriangle(p, t))
-                                _mask[y * _maskWidth + x] = true;
-                        }
+                        Vector2 uv = face.UvOf(surface[i + c]);
+                        info.AtlasToDesign(uv.X * size, uv.Y * size, design, out corners[c].X, out corners[c].Y);
+                    }
+                    Fill(_surfaceMask, corners[0], corners[1], corners[2]);
+                }
+            }
+
+            void Fill(bool[] mask, Vector2 a, Vector2 b, Vector2 c)
+            {
+                if (Math.Abs(Cross(b - a, c - a)) < 1e-6f)
+                    return;
+                BoundingBox2 box = BoundingBox2.CreateInvalid();
+                box.Include(a);
+                box.Include(b);
+                box.Include(c);
+                int x0 = Math.Max(0, (int)Math.Floor(box.Min.X * MASK_SCALE));
+                int y0 = Math.Max(0, (int)Math.Floor(box.Min.Y * MASK_SCALE));
+                int x1 = Math.Min(_maskWidth - 1, (int)Math.Ceiling(box.Max.X * MASK_SCALE));
+                int y1 = Math.Min(_maskHeight - 1, (int)Math.Ceiling(box.Max.Y * MASK_SCALE));
+                for (int y = y0; y <= y1; y++)
+                {
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        var p = new Vector2((x + 0.5f) / MASK_SCALE, (y + 0.5f) / MASK_SCALE);
+                        if (InTriangle(p, a, b, c))
+                            mask[y * _maskWidth + x] = true;
                     }
                 }
             }
@@ -172,16 +207,31 @@ namespace DynamicFloorPlanSign.Client.Rendering
             /// <summary>Whether a design pixel position is on the plate (to the mask's resolution).</summary>
             public bool Contains(double x, double y)
             {
+                return Contains(_mask, x, y);
+            }
+
+            /// <summary>As <see cref="Contains(double, double)"/>, the plate's rim included: where a base shows.</summary>
+            public bool SurfaceContains(double x, double y)
+            {
+                return Contains(_surfaceMask, x, y);
+            }
+
+            bool Contains(bool[] mask, double x, double y)
+            {
                 if (x < 0 || y < 0)
                     return false;
                 int mx = (int)(x * MASK_SCALE), my = (int)(y * MASK_SCALE);
-                return mx < _maskWidth && my < _maskHeight && _mask[my * _maskWidth + mx];
+                return mx < _maskWidth && my < _maskHeight && mask[my * _maskWidth + mx];
             }
 
             /// <summary>Whether <paramref name="p"/> is in triangle <paramref name="t"/>, edges included.</summary>
             public bool InTriangle(Vector2 p, int t)
             {
-                Vector2 a = Triangles[t * 3], b = Triangles[t * 3 + 1], c = Triangles[t * 3 + 2];
+                return InTriangle(p, Triangles[t * 3], Triangles[t * 3 + 1], Triangles[t * 3 + 2]);
+            }
+
+            static bool InTriangle(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+            {
                 float d1 = Cross(b - a, p - a), d2 = Cross(c - b, p - b), d3 = Cross(a - c, p - c);
                 bool negative = d1 < 0f || d2 < 0f || d3 < 0f, positive = d1 > 0f || d2 > 0f || d3 > 0f;
                 return !(negative && positive);
@@ -318,7 +368,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         // Bump when the model's layout changes, so files of an older build are never taken for this one's.
-        const int SIGN_MODEL_FORMAT = 6;
+        const int SIGN_MODEL_FORMAT = 12;
 
         /// <summary>
         /// The hash naming a sign's model: the model format, the face's geometry, the face's place in its atlas, the
@@ -328,7 +378,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         {
             string settings = SIGN_MODEL_FORMAT + "|" + face.GeometryPath.ToUpperInvariant() + "|" + info.Atlas + "|" +
                               info.X0.ToString("R") + "," + info.Y0.ToString("R") + "," + info.X1.ToString("R") + "," +
-                              info.Y1.ToString("R") + "|" + info.Turn + "|" + info.LayerOffset.ToString("R") + "|" +
+                              info.Y1.ToString("R") + "|" + info.Turn + "|" + info.LayerOffset.ToString("R") + "|" + face.Gloss + "|" +
                               WarningDesignCodec.Serialize(design);
             return Fnv1A64(settings).ToString("X16");
         }
@@ -359,14 +409,13 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 return cached;
 
             WarningFace face = GetWarningFace(vanillaModel, info);
-            byte[] sourceBytes = ReadGameFile(vanillaModel);
-            MwmContainer model = ParseContainer(sourceBytes);
+            MwmContainer model = ParseContainer(ReadSignModel(vanillaModel, info));
             if (model.Version < INDEXED_TAG_VERSION)
                 throw new InvalidOperationException("Vanilla sign MWM is not an indexed-tag model: " + vanillaModel);
 
             // The outline section counts the block's own sign part (a floor plan face comes from the template, whose
             // part differs from the subtype's).
-            MwmContainer geometry = ParseContainer(GetGeometryBytes(ResolveGeometryPath(vanillaModel)));
+            MwmContainer geometry = ParseContainer(GetGeometryBytes(ResolveGeometryPath(vanillaModel, info)));
             List<MeshPart> ownParts = ParseMeshParts(Required(geometry, "MeshParts").Chunk, geometry.Version);
             string signMaterial = face.MaterialName;
             for (int i = 0; i < ownParts.Count; i++)
@@ -382,7 +431,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             EnsureDetectorDummy(model, WarningDetectorMatrix(face, info));
             byte[] generated = RebuildContainer(model);
 
-            string fileName = "InteractiveWarningSign_" + Fnv1A(vanillaModel.ToUpperInvariant()).ToString("X8") + ".mwm";
+            string fileName = "InteractiveWarningSign_" + Fnv1A(SIGN_MODEL_FORMAT + "|" + vanillaModel.ToUpperInvariant()).ToString("X8") + ".mwm";
             using (BinaryWriter writer = MyAPIGateway.Utilities.WriteBinaryFileInLocalStorage(fileName, storageType))
             {
                 writer.Write(generated);
@@ -399,6 +448,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             WarningDetectorCache.Clear();
             WarningFaces.Clear();
             WarningGeometry.Clear();
+            ModModelCopies.Clear();
         }
 
         // ---- The face ---------------------------------------------------------------------------------------------
@@ -415,7 +465,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             if (WarningFaces.TryGetValue(faceKey, out face))
                 return face;
 
-            string geometryPath = info.IsFloorPlan ? FLOOR_PLAN_BARE : ResolveGeometryPath(vanillaModel);
+            string geometryPath = info.IsFloorPlan ? FLOOR_PLAN_BARE : ResolveGeometryPath(vanillaModel, info);
             MwmContainer geometry = ParseContainer(GetGeometryBytes(geometryPath));
             int vertexCount;
             ulong[] vertices = ReadUInt64Stream(Required(geometry, "Vertices").Chunk, "Vertices", out vertexCount);
@@ -503,6 +553,13 @@ namespace DynamicFloorPlanSign.Client.Rendering
             Vector3 normal = Vector3.Normalize(Vector3.Cross(axisV, axisU));
 
             List<int> faceTriangles = planes[best];
+            // The same plane a millimeter off: corners stored at different scales round to different depths.
+            foreach (long neighbor in new[] { best - 1, best + 1 })
+            {
+                List<int> list;
+                if (planes.TryGetValue(neighbor, out list))
+                    faceTriangles.AddRange(list);
+            }
             var plateUvs = new Vector2[faceTriangles.Count * 3];
             var plateVertices = new int[faceTriangles.Count * 3];
             for (int k = 0; k < faceTriangles.Count; k++)
@@ -517,19 +574,50 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 }
             }
 
+            var plateTriangles = new HashSet<int>(faceTriangles);
+            var surfaceTriangles = new List<int>(faceTriangles);
+            if (!info.IsFloorPlan)
+            {
+                for (int t = 0; t + 2 < indices.Length; t += 3)
+                {
+                    Vector3 a = Unpack(vertices[indices[t]]), b = Unpack(vertices[indices[t + 1]]), c = Unpack(vertices[indices[t + 2]]);
+                    // Front faces wind clockwise.
+                    Vector3 outward = Vector3.Cross(c - a, b - a);
+                    // The bevel and its outer edge, but nothing facing back.
+                    if (!plateTriangles.Contains(t) && Vector3.Dot(outward, normal) >= -0.05f * outward.Length())
+                        surfaceTriangles.Add(t);
+                }
+            }
+            var surfaceVertices = new int[surfaceTriangles.Count * 3];
+            var surfaceUvs = new Vector2[surfaceVertices.Length];
+            var surfacePositions = new Vector3[surfaceVertices.Length];
+            for (int i = 0; i < surfaceVertices.Length; i++)
+            {
+                int vertex = indices[surfaceTriangles[i / 3] + i % 3];
+                float u, v;
+                UnpackHalf2(uvs[vertex], out u, out v);
+                surfaceVertices[i] = vertex;
+                surfaceUvs[i] = new Vector2(u, v);
+                surfacePositions[i] = Unpack(vertices[vertex]);
+            }
+
             face = new WarningFace
             {
                 GeometryPath = geometryPath,
                 MaterialName = signPart.MaterialName,
+                Gloss = GlyphTextures.DetectGloss(DescriptorTexture(signPart.MaterialDescriptor, "NormalGlossTexture"), info,
+                    plateUvs),
                 SourceVertex = i0,
                 Origin = origin,
                 AxisU = axisU,
                 AxisV = axisV,
                 Toward = normal,
-                LayerStep = Math.Max(WARNING_LAYER_GAP, HalfStep(p0)),
+                LayerStep = Math.Max(WARNING_LAYER_GAP, LayerRounding(vertices, plateVertices, i0, normal)),
                 PlateUvs = plateUvs,
-                PlateTriangleOffsets = faceTriangles.ToArray(),
-                PlateVertices = plateVertices
+                SurfaceTriangleOffsets = surfaceTriangles.ToArray(),
+                SurfaceVertices = surfaceVertices,
+                SurfaceUvs = surfaceUvs,
+                SurfacePositions = surfacePositions
             };
             if (info.IsFloorPlan)
                 face.ExtraUvs = FloorPlanFrameUvs(face);
@@ -545,22 +633,45 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return (((x * 64 + y) * 64 + z) << 20) ^ dist;
         }
 
-        // The largest gap between neighboring half floats around a position: moving less than it may round to nothing.
-        static float HalfStep(Vector3 p)
+        // The least step off the face that survives the rounding of positions. Corners stored at different scales round
+        // their depth differently, by up to half a step each: one more step then.
+        static float LayerRounding(ulong[] vertices, int[] plateVertices, int source, Vector3 normal)
         {
-            float m = Math.Max(Math.Abs(p.X), Math.Max(Math.Abs(p.Y), Math.Abs(p.Z)));
+            float step = DepthStep(vertices[source], normal);
+            bool mixed = false;
+            foreach (int vertex in plateVertices)
+            {
+                mixed |= PositionScale(vertices[vertex]) != PositionScale(vertices[source]);
+                step = Math.Max(step, DepthStep(vertices[vertex], normal));
+            }
+            return mixed ? step * 2f : step;
+        }
+
+        static float DepthStep(ulong packed, Vector3 normal)
+        {
+            float scale = PositionScale(packed);
+            Vector3 p = Unpack(packed) / scale;
+            return scale * Math.Max(Math.Abs(normal.X) * HalfStep(p.X),
+                Math.Max(Math.Abs(normal.Y) * HalfStep(p.Y), Math.Abs(normal.Z) * HalfStep(p.Z)));
+        }
+
+        // The gap between neighboring half floats around a value: moving less than it may round to nothing.
+        static float HalfStep(float value)
+        {
+            float m = Math.Abs(value);
             if (m < 6.1e-5f)
                 return 6e-8f;
             int exponent = (int)Math.Floor(Math.Log(m, 2));
             return (float)Math.Pow(2, exponent - 10);
         }
 
-        static string ResolveGeometryPath(string vanillaModel)
+        static string ResolveGeometryPath(string vanillaModel, WarningSignInfo info)
         {
-            MwmContainer model = ParseContainer(ReadGameFile(vanillaModel));
+            byte[] bytes = ReadSignModel(vanillaModel, info);
+            MwmContainer model = ParseContainer(bytes);
             if (model.Find("MeshParts") != null)
             {
-                WarningGeometry[vanillaModel] = ReadGameFile(vanillaModel);
+                WarningGeometry[vanillaModel] = bytes;
                 return vanillaModel;
             }
             TagEntry asset = Required(model, "GeometryDataAsset");
@@ -571,6 +682,125 @@ namespace DynamicFloorPlanSign.Client.Rendering
             if (!path.EndsWith(".mwm", StringComparison.OrdinalIgnoreCase))
                 path += ".mwm";
             return path;
+        }
+
+        /// <summary>
+        /// A sign block's model. Another mod's comes with its texture paths made absolute and the models it names (LODs,
+        /// geometry) replaced by copies treated alike: the generated model lies in this mod's storage, where the game
+        /// would not find them.
+        /// </summary>
+        static byte[] ReadSignModel(string path, WarningSignInfo info)
+        {
+            string file = path.Replace('\\', '/');
+            if (!info.IsThirdParty || !MyAPIGateway.Utilities.FileExistsInModLocation(file, info.Mod))
+                return ReadGameFile(path);
+            byte[] bytes;
+            using (BinaryReader reader = MyAPIGateway.Utilities.ReadBinaryFileInModLocation(file, info.Mod))
+                bytes = ReadAllBytes(reader);
+            MwmContainer model = ParseContainer(bytes);
+            TagEntry asset = model.Find("GeometryDataAsset");
+            if (asset != null)
+            {
+                var r = new ByteReader(asset.Chunk);
+                var w = new ByteWriter(asset.Chunk.Length + 256);
+                w.Write(r.ReadString());
+                w.Write(ModModelPath(r.ReadString(), info));
+                asset.Chunk = w.ToArray();
+            }
+            TagEntry lods = model.Find("LODs");
+            if (lods != null)
+            {
+                var r = new ByteReader(lods.Chunk);
+                var w = new ByteWriter(lods.Chunk.Length + 1024);
+                w.Write(r.ReadString());
+                int count = r.ReadInt32();
+                w.Write(count);
+                for (int i = 0; i < count; i++)
+                {
+                    // The distance, a float, as its bits.
+                    w.Write(r.ReadInt32());
+                    w.Write(ModModelPath(r.ReadString(), info));
+                    w.Write(r.ReadString());
+                }
+                lods.Chunk = w.ToArray();
+            }
+            TagEntry meshParts = model.Find("MeshParts");
+            if (meshParts != null)
+            {
+                List<MeshPart> parts = ParseMeshParts(meshParts.Chunk, model.Version);
+                foreach (MeshPart part in parts)
+                {
+                    if (part.HasMaterial)
+                        part.MaterialDescriptor = CloneMaterialDescriptor(part.MaterialDescriptor, model.Version,
+                            part.MaterialName, ModTextures(part.MaterialDescriptor, info));
+                }
+                meshParts.Chunk = WriteMeshParts(parts, meshParts.Chunk.Length + 1024);
+            }
+            return RebuildContainer(model);
+        }
+
+        static string DescriptorTexture(byte[] descriptor, string name)
+        {
+            var r = new ByteReader(descriptor);
+            r.ReadString();
+            int count = r.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                string key = r.ReadString(), value = r.ReadString();
+                if (string.Equals(key, name, StringComparison.Ordinal))
+                    return value;
+            }
+            return null;
+        }
+
+        static Dictionary<string, string> ModTextures(byte[] descriptor, WarningSignInfo info)
+        {
+            var textures = new Dictionary<string, string>(StringComparer.Ordinal);
+            var r = new ByteReader(descriptor);
+            r.ReadString();
+            int count = r.ReadInt32();
+            for (int i = 0; i < count; i++)
+            {
+                string key = r.ReadString();
+                textures[key] = ModTexturePath(r.ReadString(), info);
+            }
+            return textures;
+        }
+
+        // A texture as a mod's model names it: the mod's own file, absolute, or the game's, as it is.
+        static string ModTexturePath(string path, WarningSignInfo info)
+        {
+            string file = path.Replace('\\', '/');
+            return file.Length > 0 && MyAPIGateway.Utilities.FileExistsInModLocation(file, info.Mod)
+                ? Path.Combine(info.Mod.GetPath(), file)
+                : path;
+        }
+
+        // The mod's file itself would not do, even by its absolute path: the game finds a model's textures from the
+        // model's own path only when that path is rooted, and the Windows paths mods are given on Linux are not.
+        static string ModModelPath(string path, WarningSignInfo info)
+        {
+            string file = path.Replace('\\', '/');
+            if (!file.EndsWith(".mwm", StringComparison.OrdinalIgnoreCase))
+                file += ".mwm";
+            if (!MyAPIGateway.Utilities.FileExistsInModLocation(file, info.Mod))
+                return path;
+            string key = SIGN_MODEL_FORMAT + "|" + info.Mod.Name + "|" + file.ToUpperInvariant();
+            string copy;
+            if (ModModelCopies.TryGetValue(key, out copy))
+                return copy;
+            string fileName = "ModSignPart_" + Fnv1A64(key).ToString("X16") + ".mwm";
+            copy = GetLocalStorageAbsolutePath(fileName);
+            ModModelCopies[key] = copy;
+            byte[] bytes = ReadSignModel(file, info);
+            using (BinaryWriter writer = MyAPIGateway.Utilities.WriteBinaryFileInLocalStorage(fileName,
+                       typeof(DynamicFloorPlanSignSession)))
+            {
+                writer.Write(bytes);
+                writer.Flush();
+            }
+            WarningGeometry[copy] = bytes;
+            return copy;
         }
 
         static byte[] GetGeometryBytes(string path)
@@ -721,14 +951,18 @@ namespace DynamicFloorPlanSign.Client.Rendering
             Vector3 a = face.At(info.X0 / size, info.Y0 / size);
             Vector3 b = face.At(info.X1 / size, info.Y0 / size);
             Vector3 c = face.At(info.X0 / size, info.Y1 / size);
-            Vector3 right = b - a, down = c - a;
+            // Up, not down as the texture runs: the game takes the box's rotation from this matrix, and a mirrored one
+            // gives it a box turned some other way.
+            Vector3 right = b - a, up = a - c;
             Vector3 depth = face.Toward * (WARNING_DETECTOR_BEHIND + WARNING_DETECTOR_FRONT);
-            Vector3 center = a + right * 0.5f + down * 0.5f +
+            Vector3 center = a + right * 0.5f - up * 0.5f +
                              face.Toward * ((WARNING_DETECTOR_FRONT - WARNING_DETECTOR_BEHIND) * 0.5f);
+            right += Vector3.Normalize(right) * (2f * WARNING_DETECTOR_MARGIN);
+            up += Vector3.Normalize(up) * (2f * WARNING_DETECTOR_MARGIN);
             return new[]
             {
                 right.X, right.Y, right.Z, 0f,
-                down.X, down.Y, down.Z, 0f,
+                up.X, up.Y, up.Z, 0f,
                 depth.X, depth.Y, depth.Z, 0f,
                 center.X, center.Y, center.Z, 1f
             };
@@ -766,6 +1000,15 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 }
             }
             AssignLevels(quads);
+            return quads;
+        }
+
+        /// <summary>The design's quads for the editor's previews: a base that replaces the face is marked opaque.</summary>
+        internal static List<WarningQuad> BuildPreviewQuads(WarningDesignXml design, WarningSignInfo info, WarningFace face)
+        {
+            List<WarningQuad> quads = BuildWarningQuads(design, info);
+            if (face != null)
+                MarkOpaqueBase(quads, design, face.GetPlate(info, design), face);
             return quads;
         }
 
@@ -950,6 +1193,15 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     AddFloorPlanBackground(quads, mask, w, h, sprite, ColorOr(mask.Color, 0xF6BE0E), atlasW, atlasH);
                     return;
                 }
+                if (mask != null && mask.Sprite == SignAtlasMap.DISC_SPRITE && Math.Max(w, h) > MAX_SPRITE_RADIUS * 2f)
+                {
+                    float solidU, solidV;
+                    if (TryGetSolidTexel(atlasW, atlasH, out solidU, out solidV))
+                    {
+                        AddRoundedBands(quads, mask, w, h, w * 0.5f, h * 0.5f, solidU, solidV, material);
+                        return;
+                    }
+                }
                 float u0 = sprite.X / atlasW, u1 = (sprite.X + sprite.Width) / atlasW;
                 if (layer.FlipX)
                 {
@@ -1050,17 +1302,27 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return WarningDesignCodec.TryParseColor(color, out rgb) ? rgb : fallback;
         }
 
+        // Above this radius (design pixels) a corner is cut as geometry: the disc sprite is 32 texels to a quarter, and
+        // stretched further its alpha-tested edge turns ragged.
+        const float MAX_SPRITE_RADIUS = 32f;
+        // How far a corner's straight pieces may stray from the arc (design pixels).
+        const double ARC_TOLERANCE = 0.1;
+        const int MAX_ARC_STEPS = 32;
+
         // A rounded box: three bands and four quarter discs, none overlapping.
         static void AddRectQuads(List<WarningQuad> quads, WarningRectLayerXml rect, int tint, float atlasW, float atlasH)
         {
             float w = rect.Width, h = rect.Height;
             QuadMaterial material = QuadMaterial.Tinted(tint);
-            SignSprite solid;
-            if (!SignAtlasMap.TryGetSprite(SignAtlasMap.SOLID_SPRITE, out solid))
+            float su, sv;
+            if (!TryGetSolidTexel(atlasW, atlasH, out su, out sv))
                 return;
-            // The solid sprite's middle: its edges are copies, so any texel of it is fully covered.
-            float su = (solid.X + solid.Width * 0.5f) / atlasW, sv = (solid.Y + solid.Height * 0.5f) / atlasH;
             float r = Math.Min(rect.Radius, Math.Min(w, h) * 0.5f);
+            if (r > MAX_SPRITE_RADIUS)
+            {
+                AddRoundedBands(quads, rect, w, h, r, r, su, sv, material);
+                return;
+            }
             SignSprite disc;
             if (r <= 0f || !SignAtlasMap.TryGetSprite(SignAtlasMap.DISC_SPRITE, out disc))
             {
@@ -1080,6 +1342,42 @@ namespace DynamicFloorPlanSign.Client.Rendering
             AddQuad(quads, rect, w, h, w - r, 0f, w, r, dum, dv0, du1, dvm, material);
             AddQuad(quads, rect, w, h, 0f, h - r, r, h, du0, dvm, dum, dv1, material);
             AddQuad(quads, rect, w, h, w - r, h - r, w, h, dum, dvm, du1, dv1, material);
+        }
+
+        // The solid sprite's middle: its edges are copies, so any texel of it is fully covered.
+        static bool TryGetSolidTexel(float atlasW, float atlasH, out float u, out float v)
+        {
+            u = v = 0f;
+            SignSprite solid;
+            if (!SignAtlasMap.TryGetSprite(SignAtlasMap.SOLID_SPRITE, out solid))
+                return false;
+            u = (solid.X + solid.Width * 0.5f) / atlasW;
+            v = (solid.Y + solid.Height * 0.5f) / atlasH;
+            return true;
+        }
+
+        // A box with elliptic corners (an ellipse when the radii are half its sides), as bands across it.
+        // Neighboring bands share their corners exactly, so no crack opens between them.
+        static void AddRoundedBands(List<WarningQuad> quads, WarningLayerXml rect, float w, float h, float rx,
+            float ry, float u, float v, QuadMaterial material)
+        {
+            int steps = (int)Math.Ceiling(Math.PI / 4.0 / Math.Acos(1.0 - ARC_TOLERANCE / Math.Max(rx, ry)));
+            steps = Math.Max(4, Math.Min(MAX_ARC_STEPS, steps));
+            float inset = rx, y = 0f;
+            for (int i = 1; i <= steps; i++)
+            {
+                double angle = Math.PI * 0.5 * i / steps;
+                float nextInset = i == steps ? 0f : rx - rx * (float)Math.Sin(angle);
+                float nextY = i == steps ? ry : ry - ry * (float)Math.Cos(angle);
+                AddCorners(quads, rect, w, h, new Vector2(inset, y), new Vector2(w - inset, y),
+                    new Vector2(nextInset, nextY), new Vector2(w - nextInset, nextY), u, v, u, v, material);
+                AddCorners(quads, rect, w, h, new Vector2(nextInset, h - nextY), new Vector2(w - nextInset, h - nextY),
+                    new Vector2(inset, h - y), new Vector2(w - inset, h - y), u, v, u, v, material);
+                inset = nextInset;
+                y = nextY;
+            }
+            if (h - 2f * ry > 0f)
+                AddQuad(quads, rect, w, h, 0f, ry, w, h - ry, u, v, u, v, material);
         }
 
         /// <summary>
@@ -1154,8 +1452,8 @@ namespace DynamicFloorPlanSign.Client.Rendering
         /// </summary>
         static bool MarkOpaqueBase(List<WarningQuad> quads, WarningDesignXml design, WarningPlate plate, WarningFace face)
         {
-            if (design.Layers.Count == 0 || plate.TriangleCount == 0 || face.PlateTriangleOffsets == null ||
-                face.PlateTriangleOffsets.Length == 0)
+            if (design.Layers.Count == 0 || plate.TriangleCount == 0 || face.SurfaceTriangleOffsets == null ||
+                face.SurfaceTriangleOffsets.Length == 0)
                 return false;
             // A base sprite: a color one, or a tintable mask (every one of them opaque all over).
             var image = design.Layers[0] as WarningImageLayerXml;
@@ -1196,16 +1494,16 @@ namespace DynamicFloorPlanSign.Client.Rendering
         static List<WarningTriangle> FaceBaseTriangles(WarningFace face, WarningSignInfo info, WarningDesignXml design,
             WarningQuad baseQuad)
         {
-            var result = new List<WarningTriangle>(face.PlateVertices.Length / 3);
+            var result = new List<WarningTriangle>(face.SurfaceVertices.Length / 3);
             float size = WarningSignCatalog.VanillaAtlasSize;
-            for (int t = 0; t + 2 < face.PlateVertices.Length; t += 3)
+            for (int t = 0; t + 2 < face.SurfaceVertices.Length; t += 3)
             {
                 var corners = new Vector2[3];
                 for (int c = 0; c < 3; c++)
                 {
-                    Vector2 uv = face.PlateUvs[t + c];
+                    Vector2 uv = face.SurfaceUvs[t + c];
                     float x, y;
-                    info.AtlasToDesign(uv.X * size, uv.Y * size, design.Width, design.Height, out x, out y);
+                    info.AtlasToDesign(uv.X * size, uv.Y * size, design, out x, out y);
                     corners[c] = QuadTexCoord(baseQuad, new Vector2(x, y));
                 }
                 result.Add(new WarningTriangle
@@ -1214,7 +1512,8 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     Color = baseQuad.Color, Tint = baseQuad.Tint, Mask = baseQuad.Mask, Page = baseQuad.Page,
                     Opaque = true,
                     OnFace = true,
-                    SourceA = face.PlateVertices[t], SourceB = face.PlateVertices[t + 1], SourceC = face.PlateVertices[t + 2]
+                    SourceA = face.SurfaceVertices[t], SourceB = face.SurfaceVertices[t + 1],
+                    SourceC = face.SurfaceVertices[t + 2]
                 });
             }
             return result;
@@ -1356,7 +1655,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         // A design point's atlas coordinates in the quad: p - TL = s (TR - TL) + t (BL - TL), a turned rectangle.
-        static Vector2 QuadTexCoord(WarningQuad quad, Vector2 p)
+        internal static Vector2 QuadTexCoord(WarningQuad quad, Vector2 p)
         {
             Vector2 e = quad.TopRight - quad.TopLeft, f = quad.BottomLeft - quad.TopLeft, d = p - quad.TopLeft;
             float det = Cross(e, f);
@@ -1375,7 +1674,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         {
             float size = WarningSignCatalog.VanillaAtlasSize;
             float ax, ay;
-            info.DesignToAtlas(px.X, px.Y, design.Width, design.Height, out ax, out ay);
+            info.DesignToAtlas(px.X, px.Y, design, out ax, out ay);
             // Every quad by its step (AssignLevels).
             return face.At(ax / size, ay / size) + face.Toward * (face.LayerStep * level);
         }
@@ -1522,11 +1821,11 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
         // A material's textures: the color source as ColorMetal (the vanilla atlas brings its own normal and add maps),
         // the alphamask that cuts it.
-        static Dictionary<string, string> MaterialTextures(WarningTriangle t,
+        static Dictionary<string, string> MaterialTextures(WarningTriangle t, byte gloss,
             Dictionary<Common.Fonts.SignFontBitmap, string> pages, Type storageType)
         {
             string modPath = DynamicFloorPlanSignSession.ModPath;
-            string colorMetal, normalGloss = GlyphTextures.NormalGloss(storageType), addMaps = GlyphTextures.AddMaps(storageType);
+            string colorMetal, normalGloss = GlyphTextures.NormalGloss(gloss, storageType), addMaps = GlyphTextures.AddMaps(storageType);
             switch (t.Color)
             {
                 case WarningColorSource.Atlas:
@@ -1576,12 +1875,12 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 throw new InvalidOperationException("Warning sign part " + face.MaterialName + " was not found.");
             if (replaceFace)
             {
-                // The base covers the plate: the vanilla face goes, the design replaces it (its edges and back stay).
-                var plateTriangles = new HashSet<int>(face.PlateTriangleOffsets);
+                // The base covers the plate: the vanilla face goes, rim and all, and the design replaces it.
+                var surfaceTriangles = new HashSet<int>(face.SurfaceTriangleOffsets);
                 var kept = new List<int>(signPart.Indices.Length);
                 for (int t = 0; t + 2 < signPart.Indices.Length; t += 3)
                 {
-                    if (plateTriangles.Contains(t))
+                    if (surfaceTriangles.Contains(t))
                         continue;
                     kept.Add(signPart.Indices[t]);
                     kept.Add(signPart.Indices[t + 1]);
@@ -1626,7 +1925,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 WarningTriangle first = order[i];
                 string key = first.MaterialKey;
                 string name = WARNING_MATERIAL_PREFIX + key;
-                Dictionary<string, string> textures = MaterialTextures(first, pages, storageType);
+                Dictionary<string, string> textures = MaterialTextures(first, face.Gloss, pages, storageType);
                 int[] indices = byMaterial[key].ToArray();
                 parts.Add(new MeshPart
                 {

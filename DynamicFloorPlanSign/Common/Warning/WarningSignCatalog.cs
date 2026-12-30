@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DynamicFloorPlanSign.Common;
+using VRage.Game;
 
 namespace DynamicFloorPlanSign.Common.Warning
 {
@@ -38,6 +39,11 @@ namespace DynamicFloorPlanSign.Common.Warning
         /// quarter turn the design's width is the atlas rectangle's height.
         /// </summary>
         public readonly int Turn;
+        /// <summary>The block is another mod's (<see cref="ThirdPartySigns"/>): its model and textures are in <see cref="Mod"/>.</summary>
+        public readonly bool IsThirdParty;
+        public readonly MyObjectBuilder_Checkpoint.ModItem Mod;
+        /// <summary>Another mod's own starting design; null for none.</summary>
+        public readonly WarningDesignXml DefaultDesign;
 
         // The vanilla faces stored turned in their atlas, by template (measured from the models: u and v run down
         // and left on LargeWarningSign7/16 and their small ones, up and right on LargeWarningSign6).
@@ -78,11 +84,22 @@ namespace DynamicFloorPlanSign.Common.Warning
             Turn = kind == SignFaceKind.Warning && template != null && Turns.TryGetValue(template, out turn) ? turn : 0;
         }
 
-        /// <summary>A design point (design units, on a design <paramref name="w"/> x <paramref name="h"/>) in atlas pixels.</summary>
-        public void DesignToAtlas(float x, float y, float w, float h, out float ax, out float ay)
+        /// <summary>Another mod's sign; the rectangle in pixels of a texture taken as VanillaAtlasSize wide and high.</summary>
+        public WarningSignInfo(string subtype, string texture, float x0, float y0, float x1, float y1, int designWidth,
+            int designHeight, int turn, MyObjectBuilder_Checkpoint.ModItem mod, WarningDesignXml defaultDesign)
+            : this(SignFaceKind.Warning, subtype, subtype, texture, x0, y0, x1, y1, designWidth, designHeight, 0f)
         {
-            float s = x / Math.Max(1f, w), t = y / Math.Max(1f, h), a, b;
-            switch (Turn)
+            Turn = turn;
+            IsThirdParty = true;
+            Mod = mod;
+            DefaultDesign = defaultDesign;
+        }
+
+        /// <summary>A point of <paramref name="design"/> (design units) in atlas pixels.</summary>
+        public void DesignToAtlas(float x, float y, WarningDesignXml design, out float ax, out float ay)
+        {
+            float s = x / Math.Max(1f, design.Width), t = y / Math.Max(1f, design.Height), a, b;
+            switch ((Turn + design.Turn) % 360)
             {
                 case 90:
                     a = t;
@@ -106,12 +123,13 @@ namespace DynamicFloorPlanSign.Common.Warning
         }
 
         /// <summary>The inverse of <see cref="DesignToAtlas"/>.</summary>
-        public void AtlasToDesign(float ax, float ay, float w, float h, out float x, out float y)
+        public void AtlasToDesign(float ax, float ay, WarningDesignXml design, out float x, out float y)
         {
             float s, t;
-            Unturn(Turn, (ax - X0) / Math.Max(1e-6f, Width), (ay - Y0) / Math.Max(1e-6f, Height), out s, out t);
-            x = s * w;
-            y = t * h;
+            Unturn((Turn + design.Turn) % 360, (ax - X0) / Math.Max(1e-6f, Width), (ay - Y0) / Math.Max(1e-6f, Height),
+                out s, out t);
+            x = s * design.Width;
+            y = t * design.Height;
         }
 
         /// <summary>A point of the atlas rectangle (0..1 across and down) as a point of the upright design (0..1).</summary>
@@ -154,10 +172,10 @@ namespace DynamicFloorPlanSign.Common.Warning
             get { return Y1 - Y0; }
         }
 
-        /// <summary>The vanilla atlas's ColorMetal texture name, as the face's material references it.</summary>
+        /// <summary>The ColorMetal texture's name, as the face's material references it.</summary>
         public string AtlasTextureStem
         {
-            get { return Atlas + "_cm"; }
+            get { return IsThirdParty ? Atlas : Atlas + "_cm"; }
         }
     }
 
@@ -201,7 +219,25 @@ namespace DynamicFloorPlanSign.Common.Warning
                     map[Signs[i].Subtype] = Signs[i];
                 _bySubtype = map;
             }
-            return _bySubtype.TryGetValue(subtype, out info);
+            return _bySubtype.TryGetValue(subtype, out info) || ThirdParty.TryGetValue(subtype, out info);
+        }
+
+        static readonly Dictionary<string, WarningSignInfo> ThirdParty = new Dictionary<string, WarningSignInfo>(StringComparer.Ordinal);
+
+        public static bool IsBuiltIn(string subtype)
+        {
+            WarningSignInfo info;
+            return TryGet(subtype, out info) && !info.IsThirdParty;
+        }
+
+        public static void AddThirdParty(WarningSignInfo info)
+        {
+            ThirdParty[info.Subtype] = info;
+        }
+
+        public static void ClearThirdParty()
+        {
+            ThirdParty.Clear();
         }
 
         public static bool IsWarningSign(string subtype)

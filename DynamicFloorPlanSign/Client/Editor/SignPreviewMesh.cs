@@ -8,8 +8,9 @@ namespace DynamicFloorPlanSign.Client.Editor
 {
     /// <summary>
     /// A warning sign design as flat-colored triangles for Acrux's untextured 3D preview: every quad the model gets
-    /// (<see cref="RuntimeMwmBuilder.BuildWarningQuads"/>) is sampled from the atlas on a grid, and each row's runs of
-    /// one color become quads, placed on the face as the model places them.
+    /// (<see cref="RuntimeMwmBuilder.BuildPreviewQuads"/>) is sampled from the atlas on a grid, and each row's runs of
+    /// one color become quads, cut to the plate and placed on the face as the model places them. A flat base colors the
+    /// face's own triangles.
     /// </summary>
     internal sealed class SignPreviewMesh
     {
@@ -23,6 +24,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         readonly List<Vector3> _vertices = new List<Vector3>();
         readonly List<int> _indices = new List<int>();
         readonly List<Color> _colors = new List<Color>();
+        readonly List<RuntimeMwmBuilder.WarningQuad> _run = new List<RuntimeMwmBuilder.WarningQuad>();
 
         public Vector3[] Vertices { get; private set; }
         public int[] Indices { get; private set; }
@@ -51,6 +53,13 @@ namespace DynamicFloorPlanSign.Client.Editor
             SignAtlasPixels texture = atlas.MaskTexture(quad);
             if (texture == null)
                 return;
+            if (quad.Opaque)
+            {
+                bool flat = quad.Color == RuntimeMwmBuilder.WarningColorSource.Tint;
+                AddSurface(quad, design, info, face, atlas, flat ? 0 : face.PlateUvs.Length);
+                if (flat)
+                    return;
+            }
             float texelsWide = Math.Abs(quad.U1 - quad.U0) * texture.Width;
             float texelsHigh = Math.Abs(quad.V1 - quad.V0) * texture.Height;
             bool solid = texelsWide < 1f && texelsHigh < 1f;
@@ -78,12 +87,10 @@ namespace DynamicFloorPlanSign.Client.Editor
                 for (int c = 0; c <= columns; c++)
                 {
                     Color color = Color.Black;
-                    // Off the plate, as the model cuts it (RuntimeMwmBuilder.ClipWarningQuads), to the cell.
-                    bool covered = c < columns && OnPlate(quad, plate, c, r, columns, rows)
-                        && Cell(quad, atlas, c, r, columns, rows, out color);
+                    bool covered = c < columns && Cell(quad, atlas, c, r, columns, rows, out color);
                     if (runStart >= 0 && (!covered || color != runColor))
                     {
-                        AddRun(quad, design, info, face, (float)runStart / columns, (float)c / columns,
+                        AddRun(quad, design, info, face, plate, (float)runStart / columns, (float)c / columns,
                             (float)r / rows, (float)(r + 1) / rows, runColor);
                         runStart = -1;
                     }
@@ -96,14 +103,50 @@ namespace DynamicFloorPlanSign.Client.Editor
             }
         }
 
-        static bool OnPlate(RuntimeMwmBuilder.WarningQuad quad, RuntimeMwmBuilder.WarningPlate plate, int column,
-            int row, int columns, int rows)
+        // The base on the face's own triangles from the given corner on (the rim's follow the plate's), each in the color
+        // at its middle.
+        void AddSurface(RuntimeMwmBuilder.WarningQuad quad, WarningDesignXml design, WarningSignInfo info,
+            RuntimeMwmBuilder.WarningFace face, SignPixelSampler atlas, int first)
         {
-            float s = (column + 0.5f) / columns, t = (row + 0.5f) / rows;
-            Vector2 top = Vector2.Lerp(quad.TopLeft, quad.TopRight, s);
-            Vector2 bottom = Vector2.Lerp(quad.BottomLeft, quad.BottomRight, s);
-            Vector2 p = Vector2.Lerp(top, bottom, t);
-            return plate.Contains(p.X, p.Y);
+            float size = WarningSignCatalog.VanillaAtlasSize, step = face.LayerStep * quad.Level;
+            Vector3[] corners = face.SurfacePositions;
+            // Lifted off the bare sign under it along the corners' mean normals: the rim slopes away, and triangles
+            // lifted each along its own would part at the creases.
+            var normals = new Dictionary<Vector3, Vector3>();
+            for (int i = 0; i + 2 < corners.Length; i += 3)
+            {
+                Vector3 outward = Vector3.Cross(corners[i + 2] - corners[i], corners[i + 1] - corners[i]);
+                if (outward.LengthSquared() < 1e-16f)
+                    continue;
+                outward.Normalize();
+                for (int c = 0; c < 3; c++)
+                {
+                    Vector3 sum;
+                    normals.TryGetValue(corners[i + c], out sum);
+                    normals[corners[i + c]] = sum + outward;
+                }
+            }
+            for (int i = first; i + 2 < corners.Length; i += 3)
+            {
+                Vector2 uv = (face.SurfaceUvs[i] + face.SurfaceUvs[i + 1] + face.SurfaceUvs[i + 2]) / 3f;
+                float x, y, r, g, b, a;
+                info.AtlasToDesign(uv.X * size, uv.Y * size, design, out x, out y);
+                Vector2 texel = RuntimeMwmBuilder.QuadTexCoord(quad, new Vector2(x, y));
+                // Whatever its alpha: the model draws the base opaque.
+                if (!atlas.Sample(quad, texel.X, texel.Y, out r, out g, out b, out a))
+                    continue;
+                AddTriangle(Lift(corners[i], normals, step), Lift(corners[i + 1], normals, step),
+                    Lift(corners[i + 2], normals, step),
+                    new Color(Quantize(r), Quantize(g), Quantize(b)));
+            }
+        }
+
+        static Vector3 Lift(Vector3 corner, Dictionary<Vector3, Vector3> normals, float step)
+        {
+            Vector3 normal;
+            return normals.TryGetValue(corner, out normal) && normal.LengthSquared() > 1e-6f
+                ? corner + Vector3.Normalize(normal) * step
+                : corner;
         }
 
         // A cell's color: the atlas at its center (the tint for masks), when covered.
@@ -129,23 +172,31 @@ namespace DynamicFloorPlanSign.Client.Editor
         }
 
         void AddRun(RuntimeMwmBuilder.WarningQuad quad, WarningDesignXml design, WarningSignInfo info,
-            RuntimeMwmBuilder.WarningFace face, float s0, float s1, float t0, float t1, Color color)
+            RuntimeMwmBuilder.WarningFace face, RuntimeMwmBuilder.WarningPlate plate, float s0, float s1, float t0, float t1, Color color)
         {
-            Vector3 topLeft = Place(quad, design, info, face, s0, t0);
-            Vector3 topRight = Place(quad, design, info, face, s1, t0);
-            Vector3 bottomLeft = Place(quad, design, info, face, s0, t1);
-            Vector3 bottomRight = Place(quad, design, info, face, s1, t1);
-            AddTriangle(topLeft, topRight, bottomLeft, color);
-            AddTriangle(topRight, bottomRight, bottomLeft, color);
+            RuntimeMwmBuilder.WarningQuad run = quad;
+            run.TopLeft = Point(quad, s0, t0);
+            run.TopRight = Point(quad, s1, t0);
+            run.BottomLeft = Point(quad, s0, t1);
+            run.BottomRight = Point(quad, s1, t1);
+            _run.Clear();
+            _run.Add(run);
+            foreach (RuntimeMwmBuilder.WarningTriangle triangle in RuntimeMwmBuilder.ClipWarningQuads(_run, plate))
+                AddTriangle(Place(triangle.A, quad, design, info, face), Place(triangle.B, quad, design, info, face),
+                    Place(triangle.C, quad, design, info, face), color);
         }
 
         // s across from the quad's left edge, t down from its top edge.
-        static Vector3 Place(RuntimeMwmBuilder.WarningQuad quad, WarningDesignXml design, WarningSignInfo info,
-            RuntimeMwmBuilder.WarningFace face, float s, float t)
+        static Vector2 Point(RuntimeMwmBuilder.WarningQuad quad, float s, float t)
         {
-            Vector2 top = Vector2.Lerp(quad.TopLeft, quad.TopRight, s);
-            Vector2 bottom = Vector2.Lerp(quad.BottomLeft, quad.BottomRight, s);
-            return RuntimeMwmBuilder.WarningPosition(face, info, design, Vector2.Lerp(top, bottom, t), quad.Level, quad.OnPlate);
+            return Vector2.Lerp(Vector2.Lerp(quad.TopLeft, quad.TopRight, s),
+                Vector2.Lerp(quad.BottomLeft, quad.BottomRight, s), t);
+        }
+
+        static Vector3 Place(Vector2 point, RuntimeMwmBuilder.WarningQuad quad, WarningDesignXml design,
+            WarningSignInfo info, RuntimeMwmBuilder.WarningFace face)
+        {
+            return RuntimeMwmBuilder.WarningPosition(face, info, design, point, quad.Level, quad.OnPlate);
         }
 
         void AddTriangle(Vector3 a, Vector3 b, Vector3 c, Color color)

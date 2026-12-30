@@ -52,6 +52,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         List<string> _spriteValues = new List<string>();
         int _designWidth;
         int _designHeight;
+        int _designTurn;
         WarningLayerXml _primary;
         string _placing;
         Vector2 _dragStart;
@@ -133,6 +134,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             AddTextCommand = new DelegateCommand(_ => PickAdd("text"));
             AddIconCommand = new DelegateCommand(_ => PickAdd("icon"));
             AddBoxCommand = new DelegateCommand(_ => PickAdd("box"));
+            AddCircleCommand = new DelegateCommand(_ => PickAdd("circle"));
             AddMarkerCommand = new DelegateCommand(_ => PickAdd("marker"));
             SaveCommand = new DelegateCommand(_ => Save());
             OpenCommand = new DelegateCommand(_ => { if (OpenRequested != null) OpenRequested(); });
@@ -143,6 +145,8 @@ namespace DynamicFloorPlanSign.Client.Editor
             DeleteCommand = new DelegateCommand(_ => DeleteSelected());
             GroupCommand = new DelegateCommand(_ => GroupSelected());
             FlipCommand = new DelegateCommand(_ => FlipSelected());
+            TurnBaseLeftCommand = new DelegateCommand(_ => TurnBase(90));
+            TurnBaseRightCommand = new DelegateCommand(_ => TurnBase(-90));
             FontInkCommand = new DelegateCommand(_ => UseFontInk());
             UngroupCommand = new DelegateCommand(_ => UngroupSelected());
             RevertCommand = new DelegateCommand(_ => Load(_initialDesign));
@@ -197,6 +201,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         public ICommand AddTextCommand { get; private set; }
         public ICommand AddIconCommand { get; private set; }
         public ICommand AddBoxCommand { get; private set; }
+        public ICommand AddCircleCommand { get; private set; }
         public ICommand SaveCommand { get; private set; }
         public ICommand OpenCommand { get; private set; }
         public ICommand ImportExportCommand { get; private set; }
@@ -223,6 +228,8 @@ namespace DynamicFloorPlanSign.Client.Editor
         public ICommand DeleteCommand { get; private set; }
         public ICommand GroupCommand { get; private set; }
         public ICommand FlipCommand { get; private set; }
+        public ICommand TurnBaseLeftCommand { get; private set; }
+        public ICommand TurnBaseRightCommand { get; private set; }
         public ICommand AddMarkerCommand { get; private set; }
 
         /// <summary>A floor plan sign: the Add menu offers the classic marker (chevron and brackets).</summary>
@@ -709,7 +716,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         /// <summary>The working copy as a normalized design, for the preview; null when nothing would draw.</summary>
         internal WarningDesignXml BuildDesign()
         {
-            var design = new WarningDesignXml { Width = _designWidth, Height = _designHeight };
+            var design = new WarningDesignXml { Width = _designWidth, Height = _designHeight, Turn = _designTurn };
             for (int i = 0; i < _layers.Count; i++)
                 design.Layers.Add(_layers[i].Clone());
             WarningDesignCodec.Normalize(design, _info.DesignWidth, _info.DesignHeight);
@@ -724,6 +731,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             WarningDesignXml design = DynamicFloorPlanSignSession.ParseFor(_info, xml);
             _designWidth = design != null ? design.Width : _info.DesignWidth;
             _designHeight = design != null ? design.Height : _info.DesignHeight;
+            _designTurn = design != null ? design.Turn : 0;
             if (design != null)
                 _layers.AddRange(design.Layers);
             EndPlacing();
@@ -897,6 +905,7 @@ namespace DynamicFloorPlanSign.Client.Editor
                 _primary = null;
                 _designWidth = design.Width;
                 _designHeight = design.Height;
+                _designTurn = design.Turn;
                 EndPlacing();
                 Edited(true);
             }
@@ -1188,7 +1197,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         {
             _placing = _placing == tool ? null : tool;
             AddToolClasses = _placing != null ? "tool-button active" : "tool-button";
-            AddToolText = _placing == "text" ? "+ Text" : _placing == "icon" ? "+ Icon" : _placing == "box" ? "+ Box" :
+            AddToolText = _placing == "text" ? "+ Text" : _placing == "icon" ? "+ Icon" : _placing == "box" ? "+ Box" : _placing == "circle" ? "+ Circle" :
                 _placing == "marker" ? "+ Marker" : ADD_TEXT;
         }
 
@@ -1265,6 +1274,14 @@ namespace DynamicFloorPlanSign.Client.Editor
                     ? Math.Max(1, (int)Math.Round(size * (float)info.Height / info.Width))
                     : size;
                 layer = new WarningMaskLayerXml { Sprite = sprite, Color = DEFAULT_COLOR, Width = size, Height = height };
+            }
+            else if (tool == "circle")
+            {
+                int size = Math.Max(8, (int)Math.Round(unit * 2f));
+                layer = new WarningMaskLayerXml
+                {
+                    Sprite = SignAtlasMap.DISC_SPRITE, Color = DEFAULT_COLOR, Width = size, Height = size
+                };
             }
             else
             {
@@ -1535,14 +1552,14 @@ namespace DynamicFloorPlanSign.Client.Editor
             if (ClassicLabels.IsBackground(image))
             {
                 // A floor plan background lies exactly on the plate (ClassicLabels.EnsureBackground places it).
-                var design = new WarningDesignXml { Width = _designWidth, Height = _designHeight };
+                var design = new WarningDesignXml { Width = _designWidth, Height = _designHeight, Turn = _designTurn };
                 ClassicLabels.EnsureBackground(design);
                 WarningLayerXml placed = design.Layers[0];
                 image.X = placed.X;
                 image.Y = placed.Y;
                 image.Width = placed.Width;
                 image.Height = placed.Height;
-                image.Rotation = 0;
+                image.Rotation = placed.Rotation;
                 return;
             }
             SignSprite sprite;
@@ -1595,7 +1612,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             return _layers.Count > 0 && IsBase(_layers[0]) && _selection.Contains(_layers[0]);
         }
 
-        /// <summary>The selection is the base: its size and turn are kept by the editor, not set.</summary>
+        /// <summary>The selection is the base: the editor keeps its size, and it turns by quarters only (<see cref="TurnBase"/>).</summary>
         public bool IsBaseSelected
         {
             get { return _primary != null && IsBase(_primary); }
@@ -1653,10 +1670,32 @@ namespace DynamicFloorPlanSign.Client.Editor
         {
             if (_selection.Count == 0)
                 return;
+            if (_selection.Count == 1 && TouchesBase())
+            {
+                TurnBase(degrees > 0 ? 90 : -90);
+                return;
+            }
             foreach (WarningLayerXml layer in _selection)
-                layer.Rotation = ((layer.Rotation + degrees) % 360 + 360) % 360;
-            if (TouchesBase())
-                FitBase();
+            {
+                if (!IsBase(layer))
+                    layer.Rotation = ((layer.Rotation + degrees) % 360 + 360) % 360;
+            }
+            Edited(false);
+        }
+
+        /// <summary>
+        /// The base a quarter turn counter-clockwise (90) or clockwise (-90) as seen, for a sign mounted sideways: the
+        /// design turns the other way on its plate, so everything but the base stays upright.
+        /// </summary>
+        void TurnBase(int degrees)
+        {
+            var design = new WarningDesignXml { Width = _designWidth, Height = _designHeight, Turn = _designTurn };
+            design.Layers.AddRange(_layers);
+            WarningDesignCodec.TurnOnPlate(design, -degrees);
+            _designWidth = design.Width;
+            _designHeight = design.Height;
+            _designTurn = design.Turn;
+            FitBase();
             Edited(false);
         }
 

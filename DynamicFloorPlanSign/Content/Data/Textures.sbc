@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <!-- The sign editor's icons, from Assets/Sprites (LCD mod's Assets/Textures/png-to-dds.sh converts them). -->
+  <LCDTextures>
+    <LCDTextureDefinition>
+      <Id Type="LCDTextureDefinition" Subtype="DynamicSign_RotateLeft" />
+      <SpritePath>Textures/Sprites/Rotate.dds</SpritePath>
+      <Selectable>false</Selectable>
+    </LCDTextureDefinition>
+    <LCDTextureDefinition>
+      <Id Type="LCDTextureDefinition" Subtype="DynamicSign_RotateRight" />
+      <SpritePath>Textures/Sprites/RotateRight.dds</SpritePath>
+      <Selectable>false</Selectable>
+    </LCDTextureDefinition>
+  </LCDTextures>
+</Definitions>

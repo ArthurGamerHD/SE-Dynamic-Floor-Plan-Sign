@@ -76,18 +76,8 @@ namespace DynamicFloorPlanSign.Common.Warning
             int w = quarter ? design.Height : design.Width, h = quarter ? design.Width : design.Height;
             foreach (WarningLayerXml layer in design.Layers)
             {
-                float lw = layer.Width, lh = layer.Height;
-                if (lw <= 0 || lh <= 0)
-                {
-                    string name = layer is WarningImageLayerXml ? ((WarningImageLayerXml)layer).Sprite
-                        : layer is WarningMaskLayerXml ? ((WarningMaskLayerXml)layer).Sprite : null;
-                    SignSprite sprite;
-                    if (name != null && SignAtlasMap.TryGetSprite(name, out sprite))
-                    {
-                        lw = sprite.Width;
-                        lh = sprite.Height;
-                    }
-                }
+                float lw, lh;
+                LayerSize(layer, out lw, out lh);
                 float s, t;
                 WarningSignInfo.Unturn(turn, (layer.X + lw / 2f) / atlasW, (layer.Y + lh / 2f) / atlasH, out s, out t);
                 layer.X = (int)Math.Round(s * w - lw / 2f);
@@ -96,6 +86,59 @@ namespace DynamicFloorPlanSign.Common.Warning
             }
             design.Width = w;
             design.Height = h;
+        }
+
+        /// <summary>
+        /// Adds <paramref name="degrees"/> (quarter turns) to the design's turn on its plate. What belongs to the plate
+        /// (the base, a floor plan's frame) stays where it is on it; every other layer stays upright, its center at the
+        /// same share of the design's new width and height.
+        /// </summary>
+        public static void TurnOnPlate(WarningDesignXml design, int degrees)
+        {
+            degrees = NormalizeAngle(degrees);
+            if (design == null || degrees == 0)
+                return;
+            var plate = new WarningDesignXml { Width = design.Width, Height = design.Height };
+            var upright = new List<WarningLayerXml>();
+            for (int i = 0; i < design.Layers.Count; i++)
+                (IsPlateLayer(design.Layers[i], i) ? plate.Layers : upright).Add(design.Layers[i]);
+            TurnUpright(plate, degrees);
+            float sx = plate.Width / (float)design.Width, sy = plate.Height / (float)design.Height;
+            foreach (WarningLayerXml layer in upright)
+            {
+                float lw, lh;
+                LayerSize(layer, out lw, out lh);
+                layer.X = (int)Math.Round((layer.X + lw / 2f) * sx - lw / 2f);
+                layer.Y = (int)Math.Round((layer.Y + lh / 2f) * sy - lh / 2f);
+            }
+            design.Width = plate.Width;
+            design.Height = plate.Height;
+            design.Turn = NormalizeAngle(design.Turn + degrees);
+        }
+
+        static bool IsPlateLayer(WarningLayerXml layer, int index)
+        {
+            var image = layer as WarningImageLayerXml;
+            var mask = layer as WarningMaskLayerXml;
+            string sprite = image != null ? image.Sprite : mask != null ? mask.Sprite : null;
+            return sprite != null && (sprite == FloorPlanFace.FRAME_SPRITE ||
+                                      index == 0 && sprite.StartsWith("Bases/", StringComparison.Ordinal));
+        }
+
+        static void LayerSize(WarningLayerXml layer, out float width, out float height)
+        {
+            width = layer.Width;
+            height = layer.Height;
+            if (width > 0 && height > 0)
+                return;
+            string name = layer is WarningImageLayerXml ? ((WarningImageLayerXml)layer).Sprite
+                : layer is WarningMaskLayerXml ? ((WarningMaskLayerXml)layer).Sprite : null;
+            SignSprite sprite;
+            if (name != null && SignAtlasMap.TryGetSprite(name, out sprite))
+            {
+                width = sprite.Width;
+                height = sprite.Height;
+            }
         }
 
         public static string Serialize(WarningDesignXml design)
@@ -107,11 +150,13 @@ namespace DynamicFloorPlanSign.Common.Warning
         {
             design.Source = null;
             design.Name = null;
+            design.Turn = NormalizeAngle((int)Math.Round(NormalizeAngle(design.Turn) / 90.0) * 90);
             // A design keeps the size it was made for: a template copied to another sign is stretched to its face.
             if (design.Width <= 0 || design.Height <= 0)
             {
-                design.Width = faceWidth;
-                design.Height = faceHeight;
+                bool quarter = design.Turn == 90 || design.Turn == 270;
+                design.Width = quarter ? faceHeight : faceWidth;
+                design.Height = quarter ? faceWidth : faceHeight;
             }
             design.Width = Clamp(design.Width, 16, MAX_DESIGN_SIZE);
             design.Height = Clamp(design.Height, 16, MAX_DESIGN_SIZE);

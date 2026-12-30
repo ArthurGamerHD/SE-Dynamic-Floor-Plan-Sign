@@ -125,6 +125,30 @@
   <Style Selector="shapes|Path.view-reset-icon">
     <Setter Property="Stroke" Value="{DynamicResource onSurfaceColor}" />
   </Style>
+  <!-- The quarter turns under the preview: as tall as the dialog buttons beside them, so the preview keeps its height. -->
+  <Style Selector="Button.turn-button">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="#00000000" />
+  </Style>
+  <Style Selector="Button.turn-button:pointerover">
+    <Setter Property="Background" Value="#00000000" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button.turn-button:pressed">
+    <Setter Property="Background" Value="#00000000" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <!-- The background tints the icon's texture (its opacity mask); white leaves its own color. -->
+  <Style Selector="Border.turn-icon">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Background" Value="#FFFFFFFF" />
+  </Style>
+  <Style Selector="Button.turn-button:pointerover Border.turn-icon">
+    <Setter Property="Background" Value="{DynamicResource accentColor}" />
+  </Style>
   <!-- The Add menu's entries: full width, text to the left. -->
   <Style Selector="Button.add-menu-item">
     <Setter Property="HorizontalAlignment" Value="Stretch" />

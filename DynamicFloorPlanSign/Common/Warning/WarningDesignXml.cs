@@ -15,6 +15,12 @@ namespace DynamicFloorPlanSign.Common.Warning
         [XmlAttribute("name")] public string Name;
         [XmlAttribute("width")] public int Width;
         [XmlAttribute("height")] public int Height;
+        /// <summary>
+        /// Degrees counter-clockwise the upright design lies turned on the sign's plate (0, 90, 180 or 270), on top of
+        /// the face's own <see cref="WarningSignInfo.Turn"/>: for a sign mounted sideways or upside down. The plate
+        /// stays as it is; Width and Height are the upright design's.
+        /// </summary>
+        [XmlAttribute("turn")] public int Turn;
         /// <summary>The vanilla sign a template recreates (tools only).</summary>
         [XmlAttribute("source")] public string Source;
 
@@ -27,6 +33,11 @@ namespace DynamicFloorPlanSign.Common.Warning
         public bool ShouldSerializeName()
         {
             return !string.IsNullOrEmpty(Name);
+        }
+
+        public bool ShouldSerializeTurn()
+        {
+            return Turn != 0;
         }
 
         public bool ShouldSerializeSource()

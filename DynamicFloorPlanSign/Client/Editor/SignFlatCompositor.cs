@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DynamicFloorPlanSign.Client.Rendering;
+using VRageMath;
 
 namespace DynamicFloorPlanSign.Client.Editor
 {
@@ -118,16 +119,28 @@ namespace DynamicFloorPlanSign.Client.Editor
             Bound(cx, cy, ref minX, ref minY, ref maxX, ref maxY);
             Apply(toCanvas, quad.BottomRight.X, quad.BottomRight.Y, out cx, out cy);
             Bound(cx, cy, ref minX, ref minY, ref maxX, ref maxY);
+            // A base replaces the whole face: its edge colors run on over the rim, as on the model.
+            bool surface = quad.Opaque && plate != null;
+            if (surface)
+            {
+                for (int corner = 0; corner < 4; corner++)
+                {
+                    Apply(toCanvas, corner % 2 * plate.DesignWidth, corner / 2 * plate.DesignHeight, out cx, out cy);
+                    Bound(cx, cy, ref minX, ref minY, ref maxX, ref maxY);
+                }
+            }
             int x0 = Math.Max(0, (int)Math.Floor(minX)), y0 = Math.Max(0, (int)Math.Floor(minY));
             int x1 = Math.Min(width - 1, (int)Math.Ceiling(maxX)), y1 = Math.Min(height - 1, (int)Math.Ceiling(maxY));
             if (x0 > x1 || y0 > y1)
                 return;
 
             // Design point -> (s, t) in the quad: p - TL = s (TR - TL) + t (BL - TL); a rectangle turned, so affine.
+            // A solid quad samples one texel and may be any convex shape (a rounded box's bands).
+            bool solid = quad.U0 == quad.U1 && quad.V0 == quad.V1;
             double ex = quad.TopRight.X - quad.TopLeft.X, ey = quad.TopRight.Y - quad.TopLeft.Y;
             double fx = quad.BottomLeft.X - quad.TopLeft.X, fy = quad.BottomLeft.Y - quad.TopLeft.Y;
             double det = ex * fy - ey * fx;
-            if (Math.Abs(det) < 1e-9)
+            if (!solid && Math.Abs(det) < 1e-9)
                 return;
             for (int y = y0; y <= y1; y++)
             {
@@ -135,17 +148,35 @@ namespace DynamicFloorPlanSign.Client.Editor
                 {
                     double px, py;
                     Apply(toDesign, x + 0.5, y + 0.5, out px, out py);
-                    double dx = px - quad.TopLeft.X, dy = py - quad.TopLeft.Y;
-                    double s = (dx * fy - dy * fx) / det;
-                    double t = (ex * dy - ey * dx) / det;
-                    if (s < 0 || s > 1 || t < 0 || t > 1)
-                        continue;
-                    if (plate != null && !plate.Contains(px, py))
+                    double s = 0, t = 0;
+                    if (solid)
+                    {
+                        if (!Inside(quad, px, py))
+                            continue;
+                    }
+                    else
+                    {
+                        double dx = px - quad.TopLeft.X, dy = py - quad.TopLeft.Y;
+                        s = (dx * fy - dy * fx) / det;
+                        t = (ex * dy - ey * dx) / det;
+                        if (surface)
+                        {
+                            s = Math.Max(0, Math.Min(1, s));
+                            t = Math.Max(0, Math.Min(1, t));
+                        }
+                        else if (s < 0 || s > 1 || t < 0 || t > 1)
+                        {
+                            continue;
+                        }
+                    }
+                    if (plate != null && !(surface ? plate.SurfaceContains(px, py) : plate.Contains(px, py)))
                         continue;
                     float r, g, b, a;
                     if (!atlas.Sample(quad, (float)(quad.U0 + (quad.U1 - quad.U0) * s),
-                            (float)(quad.V0 + (quad.V1 - quad.V0) * t), out r, out g, out b, out a) || a <= 0f)
+                            (float)(quad.V0 + (quad.V1 - quad.V0) * t), out r, out g, out b, out a) || (a <= 0f && !surface))
                         continue;
+                    if (surface)
+                        a = 255f;
                     float alpha = a / 255f, keep = 1f - alpha;
                     int o = (y * width + x) * 4;
                     target[o] = ToByte(r * alpha + target[o] * keep);
@@ -154,6 +185,17 @@ namespace DynamicFloorPlanSign.Client.Editor
                     target[o + 3] = ToByte(a + target[o + 3] * keep);
                 }
             }
+        }
+
+        static bool Inside(RuntimeMwmBuilder.WarningQuad quad, double x, double y)
+        {
+            return Side(quad.TopLeft, quad.TopRight, x, y) >= 0 && Side(quad.TopRight, quad.BottomRight, x, y) >= 0
+                && Side(quad.BottomRight, quad.BottomLeft, x, y) >= 0 && Side(quad.BottomLeft, quad.TopLeft, x, y) >= 0;
+        }
+
+        static double Side(Vector2 a, Vector2 b, double x, double y)
+        {
+            return ((double)b.X - a.X) * (y - a.Y) - ((double)b.Y - a.Y) * (x - a.X);
         }
 
         static void Bound(double x, double y, ref double minX, ref double minY, ref double maxX, ref double maxY)
