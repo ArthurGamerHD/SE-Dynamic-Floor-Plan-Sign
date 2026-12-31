@@ -1,4 +1,5 @@
 using Acrux.Controls;
+using Acrux.Layout;
 using DynamicFloorPlanSign.Client.Editor.Preview;
 
 namespace DynamicFloorPlanSign.Client.Editor
@@ -10,6 +11,8 @@ namespace DynamicFloorPlanSign.Client.Editor
         {
             InitializeComponent();
         }
+
+        internal Grid RootElement => Root;
 
         // The screen drives the preview and closes open drop-downs before the window on Escape.
         internal SignPreviewView PreviewElement => Preview;

@@ -1,4 +1,5 @@
 using Acrux.Controls;
+using Acrux.Layout;
 
 namespace DynamicFloorPlanSign.Client.Editor
 {
@@ -10,6 +11,8 @@ namespace DynamicFloorPlanSign.Client.Editor
             DataContext = model;
             InitializeComponent();
         }
+
+        internal Grid RootElement => Root;
 
         internal void FocusSearch()
         {

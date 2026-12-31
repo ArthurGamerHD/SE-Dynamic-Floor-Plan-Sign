@@ -43,6 +43,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         Window _view;
         SignPreviewView _preview;
         SpritePickerView _spritePicker;
+        WindowScaler _scaler;
         ComboBox[] _dropDowns = new ComboBox[0];
         ISignEditorModel _model;
         ISignPreviewScene _scene;
@@ -156,7 +157,7 @@ namespace DynamicFloorPlanSign.Client.Editor
                 return;
             }
             _scene.Tick();
-            if ((_view.PendingInvalidation & (UiInvalidation.Measure | UiInvalidation.Arrange)) != 0)
+            if (_scaler.NeedsArrange || (_view.PendingInvalidation & (UiInvalidation.Measure | UiInvalidation.Arrange)) != 0)
                 Layout();
         }
 
@@ -236,12 +237,15 @@ namespace DynamicFloorPlanSign.Client.Editor
                 _tree.ResetInput();
             if (_spritePicker != null)
                 _spritePicker.Close();
+            if (_scaler != null)
+                _scaler.Save();
             if (_scene != null)
                 _scene.Dispose();
             if (_view != null)
                 _view.Dispose();
             _tree = null;
             _view = null;
+            _scaler = null;
             _scene = null;
             _model = null;
             _preview = null;
@@ -272,6 +276,8 @@ namespace DynamicFloorPlanSign.Client.Editor
             scene.SetDesign(model.BuildDesign());
             _model = model;
             _view = view;
+            _scaler = new WindowScaler();
+            _scaler.AddGrips(view, view.RootElement);
             _scene = scene;
             _preview = view.PreviewElement;
             _dropDowns = view.DropDowns;
@@ -295,6 +301,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             dialog.Platform = HostedWindowPlatform.Instance;
             dialog.Styles = SignEditorUi.LoadStyles(SignEditorTheme.ToResourceDictionary(_theme));
             _spritePicker = dialog;
+            _scaler.AddGrips(dialog, dialog.RootElement);
             Acrux.Extensions.WindowDialogs.ShowModal(dialog, _view);
             dialog.FocusSearch();
         }
@@ -399,16 +406,19 @@ namespace DynamicFloorPlanSign.Client.Editor
             return closed;
         }
 
-        // The window at the editor's size on a 1080p screen, scaled with the screen and kept inside it.
+        // The window at the editor's size on a 1080p screen, sized with the screen, kept inside it and scaled as the
+        // player dragged it.
         void Layout()
         {
             if (_view == null)
                 return;
             RectangleF viewport = Viewport();
             float scale = MathHelper.Clamp(viewport.Height / 1080f, 0.75f, 1.4f);
-            _view.Width = Math.Min(WINDOW_WIDTH * scale, Math.Max(480f, viewport.Width - SCREEN_MARGIN));
-            _view.Height = Math.Min(WINDOW_HEIGHT * scale, Math.Max(360f, viewport.Height - SCREEN_MARGIN));
-            _view.Arrange(viewport);
+            var maximum = new Vector2(Math.Max(480f, viewport.Width - SCREEN_MARGIN), Math.Max(360f, viewport.Height - SCREEN_MARGIN));
+            Vector2 size = Vector2.Min(new Vector2(WINDOW_WIDTH, WINDOW_HEIGHT) * scale, maximum);
+            _view.Width = size.X;
+            _view.Height = size.Y;
+            _scaler.Arrange(_tree, viewport, size, maximum);
         }
 
         static RectangleF Viewport()

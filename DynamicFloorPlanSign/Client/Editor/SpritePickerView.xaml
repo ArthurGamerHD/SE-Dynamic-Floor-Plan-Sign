@@ -13,49 +13,52 @@
         Height="540"
         MinWidth="260"
         MinHeight="270"
-        Padding="14 4 14 14">
-  <Grid RowDefinitions="Auto,*">
-    <TextBox x:Name="SearchBox" Classes="clearButton" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search..."
-             Margin="0 0 0 10">
-      <TextBox.InnerLeftContent>
-        <Border Classes="search-icon">
-          <Border.OpacityMask>
-            <ImageBrush Source="Search" Stretch="Uniform" />
-          </Border.OpacityMask>
-        </Border>
-      </TextBox.InnerLeftContent>
-    </TextBox>
-    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-      <ItemsControl ItemsSource="{Binding Groups}" Margin="0 0 10 0">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate>
-            <StackPanel Spacing="10" />
-          </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="editor:SpritePickerGroup">
-            <StackPanel Spacing="8">
-              <Border Classes="sprite-divider" IsVisible="{Binding HasDivider}" />
-              <TextBlock Classes="section" Text="{Binding Header}" />
-              <ItemsControl ItemsSource="{Binding Icons}">
-                <ItemsControl.ItemsPanel>
-                  <ItemsPanelTemplate>
-                    <WrapPanel ItemSpacing="6" LineSpacing="6" />
-                  </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="editor:SpritePickerIcon">
-                    <Button Classes="{Binding Classes}" Command="{Binding PickCommand}" ToolTip.Tip="{Binding Name}">
-                      <editor:SpriteThumbnail Sprite="{Binding Sprite}" Size="40" />
-                    </Button>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
-    <TextBlock Grid.Row="1" Classes="dialog-muted" Text="No icons found" IsVisible="{Binding IsEmpty}" />
+        Padding="0">
+  <!-- Root also takes the resize grips (WindowScaler), which lie in the content's margin. -->
+  <Grid x:Name="Root">
+    <Grid RowDefinitions="Auto,*" Margin="14 4 14 14">
+      <TextBox x:Name="SearchBox" Classes="clearButton" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search..."
+               Margin="0 0 0 10">
+        <TextBox.InnerLeftContent>
+          <Border Classes="search-icon">
+            <Border.OpacityMask>
+              <ImageBrush Source="Search" Stretch="Uniform" />
+            </Border.OpacityMask>
+          </Border>
+        </TextBox.InnerLeftContent>
+      </TextBox>
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <ItemsControl ItemsSource="{Binding Groups}" Margin="0 0 10 0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="10" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="editor:SpritePickerGroup">
+              <StackPanel Spacing="8">
+                <Border Classes="sprite-divider" IsVisible="{Binding HasDivider}" />
+                <TextBlock Classes="section" Text="{Binding Header}" />
+                <ItemsControl ItemsSource="{Binding Icons}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel ItemSpacing="6" LineSpacing="6" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="editor:SpritePickerIcon">
+                      <Button Classes="{Binding Classes}" Command="{Binding PickCommand}" ToolTip.Tip="{Binding Name}">
+                        <editor:SpriteThumbnail Sprite="{Binding Sprite}" Size="40" />
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <TextBlock Grid.Row="1" Classes="dialog-muted" Text="No icons found" IsVisible="{Binding IsEmpty}" />
+    </Grid>
   </Grid>
 </Window>
