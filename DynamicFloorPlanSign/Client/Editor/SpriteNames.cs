@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using DynamicFloorPlanSign.Common.Warning;
 using Sandbox.ModAPI;
 using VRage;
 using VRage.Game;
@@ -19,7 +20,14 @@ namespace DynamicFloorPlanSign.Client.Editor
     internal static class SpriteNames
     {
         const string SPRITE_PREFIX = "DynamicFloorPlanSign_Sprite_";
+        const string GROUP_PREFIX = "DynamicFloorPlanSign_IconGroup_";
         const string PART_PREFIX = "DynamicFloorPlanSign_SpritePart_";
+        // Not localized: Dynamic Sign Extras names the same group in its DynamicSigns.xml, and groups merge by heading.
+        const string LOGO_GROUP = "Logo";
+        static readonly HashSet<string> Logos = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Icons/LargeWarningSignEaster11_icon", "Icons/LargeWarningSignEaster11_icon2", "Catalog/decals_goodai"
+        };
         static readonly Regex SignSprite = new Regex(@"^(?:Icons|Bases/Signs)/(Large|Small)WarningSign(Easter)?(\d+)_(\w+)$");
         static readonly Dictionary<string, string> Cache = new Dictionary<string, string>(StringComparer.Ordinal);
         static string _commonPrefix;
@@ -91,6 +99,25 @@ namespace DynamicFloorPlanSign.Client.Editor
             }
             Cache[sprite] = name;
             return name;
+        }
+
+        /// <summary>The heading of the sprites this mod ships, except the logos.</summary>
+        public static string VanillaGroup
+        {
+            get { return Text(GROUP_PREFIX + "Vanilla", "Vanilla Icons"); }
+        }
+
+        /// <summary>The heading the sprite is listed under: its mod's own choice, else the mod's name.</summary>
+        public static string GroupOf(string sprite)
+        {
+            SignSprite info;
+            if (!SignAtlasMap.TryGetSprite(sprite, out info) || info.Texture == null)
+                return Logos.Contains(sprite) ? LOGO_GROUP : VanillaGroup;
+            if (info.Group != null)
+                return info.Group;
+            MyObjectBuilder_Checkpoint.ModItem mod = info.Texture.Mod;
+            return string.Format(Text(GROUP_PREFIX + "Mod", "{0} Icons"),
+                string.IsNullOrWhiteSpace(mod.FriendlyName) ? mod.Name : mod.FriendlyName.Trim());
         }
 
         // A warning sign's localized name, the words all of them share taken off.

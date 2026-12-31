@@ -89,6 +89,36 @@
   <Style Selector="ComboBox">
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
+  <Style Selector="Button.sprite-choice">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerHighestColor}" />
+  </Style>
+  <Style Selector="Button.sprite-choice:pointerover">
+    <Setter Property="Background" Value="{DynamicResource secondaryContainerColor}" />
+  </Style>
+  <!-- The icon dialog. -->
+  <Style Selector="Window.sprite-picker">
+    <Setter Property="Background" Value="{DynamicResource panelBackground}" />
+  </Style>
+  <Style Selector="Button.sprite-cell">
+    <Setter Property="Width" Value="56" />
+    <Setter Property="Height" Value="56" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="{DynamicResource surfaceContainerHighColor}" />
+  </Style>
+  <Style Selector="Button.sprite-cell:pointerover">
+    <Setter Property="Background" Value="{DynamicResource secondaryContainerColor}" />
+  </Style>
+  <Style Selector="Button.sprite-cell.selected">
+    <Setter Property="Background" Value="{DynamicResource accentContainerColor}" />
+  </Style>
+  <Style Selector="Border.sprite-divider">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource dividerColor}" />
+  </Style>
   <Style Selector="TextBox.save-name">
     <Setter Property="Width" Value="160" />
     <Setter Property="VerticalAlignment" Value="Center" />

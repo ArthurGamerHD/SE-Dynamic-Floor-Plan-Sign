@@ -49,7 +49,6 @@ namespace DynamicFloorPlanSign.Client.Editor
         readonly List<SpriteOption> _imageNames = new List<SpriteOption>();
         // Design units per warning sign pixel, for the tools' sizes and steps.
         readonly float _unit;
-        List<string> _spriteValues = new List<string>();
         int _designWidth;
         int _designHeight;
         int _designTurn;
@@ -63,12 +62,12 @@ namespace DynamicFloorPlanSign.Client.Editor
         string _selectionText = string.Empty;
         bool _hasSelection, _isTextSelected, _isSpriteSelected, _isRectSelected, _isColorable;
         string _selectedText = string.Empty;
-        int _selectedFontIndex, _selectedSpriteIndex, _selectedAlignIndex = 1;
+        int _selectedFontIndex, _selectedAlignIndex = 1;
         bool _inkOption;
         string _selectedColor = DEFAULT_COLOR;
         float _selectedHeight, _selectedSpacing, _selectedSqueeze, _selectedSize, _selectedBoxWidth, _selectedRadius,
             _selectedRotation;
-        IReadOnlyList<SpriteOption> _spriteOptions = new SpriteOption[0];
+        string _selectedSprite = string.Empty, _selectedSpriteName = string.Empty;
         bool _canApply = true;
         // The 2D view first: the frame of the sign square on, the design painted over it exactly.
         bool _isFlat = true;
@@ -139,6 +138,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             AddCircleCommand = new DelegateCommand(_ => PickAdd("circle"));
             AddMarkerCommand = new DelegateCommand(_ => PickAdd("marker"));
             SaveCommand = new DelegateCommand(_ => Save());
+            PickSpriteCommand = new DelegateCommand(_ => { if (SpritePickRequested != null) SpritePickRequested(); });
             OpenCommand = new DelegateCommand(_ => { if (OpenRequested != null) OpenRequested(); });
             ImportExportCommand = new DelegateCommand(_ => { if (ImportExportRequested != null) ImportExportRequested(); });
             MoveUpCommand = new DelegateCommand(_ => MoveSelected(1));
@@ -173,7 +173,7 @@ namespace DynamicFloorPlanSign.Client.Editor
                 if (values.Contains(sprite))
                     continue;
                 values.Add(sprite);
-                names.Add(new SpriteOption { Sprite = sprite, Name = SpriteNames.Of(sprite) });
+                names.Add(new SpriteOption { Sprite = sprite, Name = SpriteNames.Of(sprite), Group = SpriteNames.GroupOf(sprite) });
             }
         }
 
@@ -226,6 +226,9 @@ namespace DynamicFloorPlanSign.Client.Editor
 
         /// <summary>Load... was pressed: the screen shows the file picker (saved signs and vanilla templates).</summary>
         public event Action OpenRequested;
+        public ICommand PickSpriteCommand { get; private set; }
+        /// <summary>The sprite button: the screen opens the icon dialog with <see cref="SpriteOptions"/>.</summary>
+        public event Action SpritePickRequested;
         /// <summary>Import / Export was pressed: the screen opens the text screen with <see cref="ExportText"/>.</summary>
         public event Action ImportExportRequested;
         public ICommand MoveUpCommand { get; private set; }
@@ -368,48 +371,55 @@ namespace DynamicFloorPlanSign.Client.Editor
             get { return !IsFlat; }
         }
 
-        /// <summary>The sprites the selected icon or base can take: thumbnail and name.</summary>
-        public IReadOnlyList<SpriteOption> SpriteOptions
+        public string SelectedSprite
         {
-            get { return _spriteOptions; }
-            private set { RaiseAndSetIfChanged(ref _spriteOptions, value, nameof(SpriteOptions)); }
+            get { return _selectedSprite; }
+            private set { RaiseAndSetIfChanged(ref _selectedSprite, value, nameof(SelectedSprite)); }
         }
 
-        public int SelectedSpriteIndex
+        public string SelectedSpriteName
         {
-            get { return _selectedSpriteIndex; }
-            set
-            {
-                if (!RaiseAndSetIfChanged(ref _selectedSpriteIndex, value, nameof(SelectedSpriteIndex)) || _updating ||
-                    value < 0 || value >= _spriteValues.Count)
-                    return;
-                string sprite = _spriteValues[value];
-                var mask = _primary as WarningMaskLayerXml;
-                var image = _primary as WarningImageLayerXml;
-                if (mask == null && image == null)
-                    return;
-                float cx, cy;
-                Center(_primary, out cx, out cy);
-                SignSprite info;
-                SignAtlasMap.TryGetSprite(sprite, out info);
-                if (info != null && mask != null && info.Kind == SignSpriteKind.Color)
-                    Replace(mask, new WarningImageLayerXml { Sprite = sprite });
-                else if (info != null && image != null && info.Kind == SignSpriteKind.Mask)
-                    Replace(image, new WarningMaskLayerXml { Sprite = sprite, Color = DEFAULT_COLOR });
-                else if (mask != null)
-                    mask.Sprite = sprite;
-                else
-                    image.Sprite = sprite;
-                // The new sprite at its own proportions, as big as the old one was wide.
-                if (info != null && _primary.Width > 0)
-                {
-                    _primary.Height = Math.Max(1, (int)Math.Round(_primary.Width * (float)info.Height / info.Width));
-                }
-                PlaceCenter(_primary, cx, cy);
-                if (IsBase(_primary))
-                    FitBase();
-                Edited(true);
-            }
+            get { return _selectedSpriteName; }
+            private set { RaiseAndSetIfChanged(ref _selectedSpriteName, value, nameof(SelectedSpriteName)); }
+        }
+
+        /// <summary>The sprites the selected icon or base can take.</summary>
+        internal List<SpriteOption> SpriteOptions()
+        {
+            var image = _primary as WarningImageLayerXml;
+            if (!IsBase(_primary))
+                return image == null || _icons.Contains(image.Sprite) ? _iconNames : _imageNames;
+            // A base swaps for another base only, so it stays one.
+            return (image == null ? _iconNames : _imageNames)
+                .FindAll(o => o.Sprite.StartsWith("Bases/", StringComparison.Ordinal));
+        }
+
+        /// <summary>Gives the selected icon or base another sprite.</summary>
+        internal void PickSprite(string sprite)
+        {
+            var mask = _primary as WarningMaskLayerXml;
+            var image = _primary as WarningImageLayerXml;
+            if (mask == null && image == null || string.Equals(SpriteOf(_primary), sprite, StringComparison.Ordinal))
+                return;
+            float cx, cy;
+            Center(_primary, out cx, out cy);
+            SignSprite info;
+            SignAtlasMap.TryGetSprite(sprite, out info);
+            if (info != null && mask != null && info.Kind == SignSpriteKind.Color)
+                Replace(mask, new WarningImageLayerXml { Sprite = sprite });
+            else if (info != null && image != null && info.Kind == SignSpriteKind.Mask)
+                Replace(image, new WarningMaskLayerXml { Sprite = sprite, Color = DEFAULT_COLOR });
+            else if (mask != null)
+                mask.Sprite = sprite;
+            else
+                image.Sprite = sprite;
+            // The new sprite at its own proportions, as big as the old one was wide.
+            if (info != null && _primary.Width > 0)
+                _primary.Height = Math.Max(1, (int)Math.Round(_primary.Width * (float)info.Height / info.Width));
+            PlaceCenter(_primary, cx, cy);
+            if (IsBase(_primary))
+                FitBase();
+            Edited(true);
         }
 
         public string SelectedText
@@ -1033,29 +1043,8 @@ namespace DynamicFloorPlanSign.Client.Editor
                 }
                 if (mask != null || image != null)
                 {
-                    if (IsBase(_primary))
-                    {
-                        // A base swaps for another base only, so it stays one.
-                        _spriteValues = new List<string>();
-                        var names = new List<SpriteOption>();
-                        List<string> values = mask != null ? _icons : _images;
-                        List<SpriteOption> labels = mask != null ? _iconNames : _imageNames;
-                        for (int i = 0; i < values.Count; i++)
-                        {
-                            if (!values[i].StartsWith("Bases/", StringComparison.Ordinal))
-                                continue;
-                            _spriteValues.Add(values[i]);
-                            names.Add(labels[i]);
-                        }
-                        SpriteOptions = names;
-                    }
-                    else
-                    {
-                        bool icon = mask != null || _icons.Contains(image.Sprite);
-                        _spriteValues = icon ? _icons : _images;
-                        SpriteOptions = icon ? _iconNames : _imageNames;
-                    }
-                    SelectedSpriteIndex = Math.Max(0, _spriteValues.IndexOf(mask != null ? mask.Sprite : image.Sprite));
+                    SelectedSprite = SpriteOf(_primary);
+                    SelectedSpriteName = SpriteNames.Of(SelectedSprite);
                     float w, h;
                     Size(_primary, out w, out h);
                     SelectedSize = w;

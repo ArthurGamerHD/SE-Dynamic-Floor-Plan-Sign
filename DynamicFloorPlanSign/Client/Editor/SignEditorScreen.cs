@@ -42,6 +42,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         VisualTree _tree;
         Window _view;
         SignPreviewView _preview;
+        SpritePickerView _spritePicker;
         ComboBox[] _dropDowns = new ComboBox[0];
         ISignEditorModel _model;
         ISignPreviewScene _scene;
@@ -170,7 +171,9 @@ namespace DynamicFloorPlanSign.Client.Editor
 
             if (input.IsNewKeyPressed(MyKeys.Escape))
             {
-                if (!CloseDropDowns())
+                if (_spritePicker != null)
+                    _spritePicker.Close();
+                else if (!CloseDropDowns())
                     Close();
                 return;
             }
@@ -183,8 +186,8 @@ namespace DynamicFloorPlanSign.Client.Editor
             _input.AdvanceFrame();
             _tree.HandleInput(_input);
 
-            // Shortcuts only while no text field takes the keys.
-            if (_tree.HasKeyboardFocus)
+            // Shortcuts only while neither a text field nor the icon dialog takes the keys.
+            if (_tree.HasKeyboardFocus || _spritePicker != null)
                 return;
             bool fine = input.IsAnyShiftKeyPressed();
             if (input.IsNewKeyPressed(MyKeys.Delete))
@@ -231,6 +234,8 @@ namespace DynamicFloorPlanSign.Client.Editor
             _closing = true;
             if (_tree != null)
                 _tree.ResetInput();
+            if (_spritePicker != null)
+                _spritePicker.Close();
             if (_scene != null)
                 _scene.Dispose();
             if (_view != null)
@@ -259,6 +264,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             model.DesignChanged += () => scene.SetDesign(model.BuildDesign());
             model.FlatModeChanged += () => scene.SetFlat(model.IsFlat);
             scene.SetFlat(model.IsFlat);
+            model.SpritePickRequested += () => ShowSpritePicker(model);
             model.OpenRequested += () => ShowPicker(model);
             model.ThumbnailProvider = side => scene.RenderThumbnail(side);
             model.ImportExportRequested += () => ImportExport(model);
@@ -269,6 +275,28 @@ namespace DynamicFloorPlanSign.Client.Editor
             _scene = scene;
             _preview = view.PreviewElement;
             _dropDowns = view.DropDowns;
+        }
+
+        void ShowSpritePicker(SignEditorViewModel model)
+        {
+            if (_view == null || _spritePicker != null)
+                return;
+            SpritePickerView dialog = null;
+            dialog = new SpritePickerView(new SpritePickerViewModel(model.SpriteOptions(), model.SelectedSprite, sprite =>
+            {
+                dialog.Close();
+                model.PickSprite(sprite);
+            }));
+            dialog.Closed += () =>
+            {
+                _spritePicker = null;
+                dialog.Dispose();
+            };
+            dialog.Platform = HostedWindowPlatform.Instance;
+            dialog.Styles = SignEditorUi.LoadStyles(SignEditorTheme.ToResourceDictionary(_theme));
+            _spritePicker = dialog;
+            Acrux.Extensions.WindowDialogs.ShowModal(dialog, _view);
+            dialog.FocusSearch();
         }
 
         // ---- Save / Load / Import / Export --------------------------------------------------------------------------

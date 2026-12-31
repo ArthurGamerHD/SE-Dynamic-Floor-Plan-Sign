@@ -157,4 +157,11 @@
   <data name="DynamicFloorPlanSign_Sprite_FloorPlan_Frame_Mask" xml:space="preserve">
     <value>Floor plan frame</value>
   </data>
+  <data name="DynamicFloorPlanSign_IconGroup_Vanilla" xml:space="preserve">
+    <value>Vanilla Icons</value>
+  </data>
+  <data name="DynamicFloorPlanSign_IconGroup_Mod" xml:space="preserve">
+    <value>{0} Icons</value>
+    <comment>{0}: the name of the mod that adds the icons</comment>
+  </data>
 </root>

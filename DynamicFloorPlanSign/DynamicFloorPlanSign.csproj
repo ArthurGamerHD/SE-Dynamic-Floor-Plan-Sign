@@ -43,6 +43,9 @@
         <Compile Update="Client\Editor\SignEditorView.cs">
             <DependentUpon>SignEditorView.xaml</DependentUpon>
         </Compile>
+        <Compile Update="Client\Editor\SpritePickerView.cs">
+            <DependentUpon>SpritePickerView.xaml</DependentUpon>
+        </Compile>
     </ItemGroup>
     <!-- Rider preview (Debug builds, Acrux Preview plugin): the theme and stylesheet the editor gets in game. -->
     <PropertyGroup>

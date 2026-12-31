@@ -4,24 +4,11 @@ using Acrux.Core;
 using Acrux.Core.Invalidation;
 using Acrux.Rendering;
 using Acrux.ScreenSpace;
-using Adk.Mvvm;
 using DynamicFloorPlanSign.Common.Warning;
 using VRageMath;
 
 namespace DynamicFloorPlanSign.Client.Editor
 {
-    /// <summary>A sprite in a list (the sprite combo box): its atlas name and its display name.</summary>
-    public sealed class SpriteOption : ObservableObject
-    {
-        public string Sprite { get; set; }
-        public string Name { get; set; }
-
-        public override string ToString()
-        {
-            return Name;
-        }
-    }
-
     /// <summary>
     /// A sprite's thumbnail, as RoadCrafter's voxel material thumbnails: painted once from the decoded sign atlas
     /// or the mod sprite's picture (<see cref="SignAtlasPixels"/>) into a small generated texture, the sprite fitted in a square with its

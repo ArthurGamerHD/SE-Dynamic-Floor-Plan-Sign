@@ -68,6 +68,9 @@ namespace DynamicFloorPlanSign.Common.Warning
         /// <summary>The texture of another mod it lies in; null in the sign atlas.</summary>
         public SignSpriteTexture Texture;
 
+        /// <summary>The icon dialog's heading its mod chose; null for the mod's name.</summary>
+        public string Group;
+
         public int TextureWidth
         {
             get { return Texture != null ? Texture.Width : SignAtlasMap.Width; }
@@ -160,7 +163,11 @@ namespace DynamicFloorPlanSign.Common.Warning
             string xml;
             using (TextReader reader = MyAPIGateway.Utilities.ReadFileInModLocation(MAP_PATH, mod))
                 xml = reader.ReadToEnd();
-            SignAtlasXml data = MyAPIGateway.Utilities.SerializeFromXML<SignAtlasXml>(xml.TrimStart('﻿'));
+            Read(MyAPIGateway.Utilities.SerializeFromXML<SignAtlasXml>(xml.TrimStart('﻿')));
+        }
+
+        internal static void Read(SignAtlasXml data)
+        {
             Width = data.Width;
             Height = data.Height;
             foreach (SignAtlasSpriteXml s in data.Sprites)

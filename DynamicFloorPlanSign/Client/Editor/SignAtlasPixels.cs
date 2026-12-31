@@ -158,8 +158,18 @@ namespace DynamicFloorPlanSign.Client.Editor
 
         static SignAtlasPixels DecodeAtlas()
         {
-            return Combine(DdsDecoder.Decode(ReadMod(SignAtlasMap.COLOR_TEXTURE)),
-                DdsDecoder.Decode(ReadMod(SignAtlasMap.ALPHAMASK_TEXTURE)));
+            return DecodeAtlas(ReadMod(SignAtlasMap.COLOR_TEXTURE), ReadMod(SignAtlasMap.ALPHAMASK_TEXTURE));
+        }
+
+        static SignAtlasPixels DecodeAtlas(byte[] color, byte[] alphamask)
+        {
+            return Combine(DdsDecoder.Decode(color), DdsDecoder.Decode(alphamask));
+        }
+
+        // For design data: the Rider preview has no mod files to read the atlas from.
+        internal static void SetAtlas(byte[] color, byte[] alphamask)
+        {
+            States[ATLAS] = new State { Pixels = DecodeAtlas(color, alphamask) };
         }
 
         static SignAtlasPixels DecodeVanilla()

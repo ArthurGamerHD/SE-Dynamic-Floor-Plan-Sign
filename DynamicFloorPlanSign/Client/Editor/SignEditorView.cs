@@ -20,6 +20,6 @@ namespace DynamicFloorPlanSign.Client.Editor
             AddMenu.Hide();
         }
 
-        internal ComboBox[] DropDowns => new[] { FontChoice, AlignChoice, SpriteChoice };
+        internal ComboBox[] DropDowns => new[] { FontChoice, AlignChoice };
     }
 }

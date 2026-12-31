@@ -78,6 +78,8 @@ The same file can add icons and fonts to the editor. Players can use them on eve
 
 256 or 512 pixels per side is plenty. The limit is 2048, but a picture that size takes several seconds to prepare before the sign shows up.
 
+The icon dialog lists your icons under your mod's name ("MyMod Icons"). To choose the heading yourself, add `group="Road Signs"` to each `<Sprite>`; it is shown exactly as you write it. Icons with the same `group` are listed together, even from different mods.
+
 Edges are either drawn or not, so soft shadows and half-transparent areas won't show up as such.
 
 ### Fonts

@@ -22,6 +22,8 @@ namespace DynamicFloorPlanSign.Common.Warning
         [XmlAttribute("kind")] public string Kind;
         /// <summary>The sprite's rectangle in the picture, "left top right bottom" in 0..1; the whole picture by default.</summary>
         [XmlAttribute("uv")] public string Uv;
+        /// <summary>The heading the editor's icon dialog lists it under; the mod's name by default.</summary>
+        [XmlAttribute("group")] public string Group;
     }
 
     /// <summary>
@@ -194,7 +196,8 @@ namespace DynamicFloorPlanSign.Common.Warning
                 Y = SignSpriteTexture.MARGIN + top,
                 Width = Math.Max(1, right - left),
                 Height = Math.Max(1, bottom - top),
-                Texture = texture
+                Texture = texture,
+                Group = string.IsNullOrWhiteSpace(entry.Group) ? null : entry.Group.Trim()
             });
             return true;
         }
