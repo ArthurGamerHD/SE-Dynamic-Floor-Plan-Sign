@@ -169,7 +169,7 @@ namespace DynamicFloorPlanSign
                 grid.OnBlockRemoved -= OnBlockRemoved;
             }
 
-            RuntimeMwmBuilder.ClearSessionCache(typeof(DynamicFloorPlanSignSession));
+            RuntimeMwmBuilder.ClearSessionCache();
 
             SignFonts.Unload();
             SignAtlasMap.Unload();

@@ -350,7 +350,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         /// model) with <paramref name="design"/> on its face. Null on a dedicated server.
         /// </summary>
         public static string BuildWarningModel(string vanillaModel, WarningSignInfo info, WarningDesignXml design,
-            Type storageType, Action onTexturesReady)
+            Action onTexturesReady)
         {
             if (DynamicFloorPlanSignSession.Headless)
                 return null;
@@ -370,7 +370,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             List<WarningQuad> quads = BuildWarningQuads(design, info);
             UseRecoloredTextures(quads);
             Dictionary<Common.SignPage, string> pages;
-            if (!ResolvePages(quads, storageType, onTexturesReady, out pages))
+            if (!ResolvePages(quads, onTexturesReady, out pages))
                 return null;
             WarningPlate plate = face.GetPlate(info, design);
             bool replaceFace = MarkOpaqueBase(quads, design, plate, face);
@@ -392,18 +392,15 @@ namespace DynamicFloorPlanSign.Client.Rendering
             for (int i = 0; i < lods.Count; i++)
             {
                 // The base replaces the face on every LOD or on none: their plates run a little past LOD0's.
-                string lodFile = name + "_LOD" + (i + 1) + ".mwm";
-                WriteSignModel(lodFile, BuildWarningFaceBytes(lods[i].Face, info, design, quads, baseQuad, pages,
-                    replaceFace, BuildEmptyLodsChunk(), storageType), storageType);
+                string lodPath = GeneratedFiles.Write(name + "_LOD" + (i + 1) + ".mwm", BuildWarningFaceBytes(
+                    lods[i].Face, info, design, quads, baseQuad, pages, replaceFace, BuildEmptyLodsChunk()));
                 lodsWriter.Write(lods[i].Distance);
-                lodsWriter.Write(GetLocalStorageAbsolutePath(lodFile));
+                lodsWriter.Write(lodPath);
                 lodsWriter.Write(lods[i].RenderQuality);
             }
 
-            string fileName = name + ".mwm";
-            WriteSignModel(fileName, BuildWarningFaceBytes(face, info, design, quads, baseQuad, pages, replaceFace,
-                lodsWriter.ToArray(), storageType), storageType);
-            string path = GetLocalStorageAbsolutePath(fileName);
+            string path = GeneratedFiles.Write(name + ".mwm", BuildWarningFaceBytes(face, info, design, quads, baseQuad,
+                pages, replaceFace, lodsWriter.ToArray()));
             WarningModelCache[cacheKey] = path;
             return path;
         }
@@ -430,21 +427,12 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
         static byte[] BuildWarningFaceBytes(WarningFace face, WarningSignInfo info, WarningDesignXml design,
             List<WarningQuad> quads, WarningQuad baseQuad, Dictionary<Common.SignPage, string> pages, bool replaceFace,
-            byte[] lodsChunk, Type storageType)
+            byte[] lodsChunk)
         {
             List<WarningTriangle> triangles = ClipWarningQuads(quads, face.GetPlate(info, design));
             if (replaceFace)
                 triangles.AddRange(FaceBaseTriangles(face, info, design, baseQuad));
-            return BuildWarningModelBytes(face, info, design, triangles, pages, replaceFace, lodsChunk, storageType);
-        }
-
-        static void WriteSignModel(string fileName, byte[] bytes, Type storageType)
-        {
-            using (BinaryWriter writer = MyAPIGateway.Utilities.WriteBinaryFileInLocalStorage(fileName, storageType))
-            {
-                writer.Write(bytes);
-                writer.Flush();
-            }
+            return BuildWarningModelBytes(face, info, design, triangles, pages, replaceFace, lodsChunk);
         }
 
         // Bump when the model's layout changes, so files of an older build are never taken for this one's.
@@ -495,7 +483,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         /// <summary>The untouched vanilla warning sign, with the use detector and its outline section added.</summary>
-        public static string BuildWarningDetectorModel(string vanillaModel, WarningSignInfo info, Type storageType)
+        public static string BuildWarningDetectorModel(string vanillaModel, WarningSignInfo info)
         {
             if (DynamicFloorPlanSignSession.Headless)
                 return null;
@@ -527,12 +515,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             byte[] generated = RebuildContainer(model);
 
             string fileName = "InteractiveWarningSign_" + Fnv1A(SIGN_MODEL_FORMAT + "|" + vanillaModel.ToUpperInvariant()).ToString("X8") + "_" + SessionStamp + ".mwm";
-            using (BinaryWriter writer = MyAPIGateway.Utilities.WriteBinaryFileInLocalStorage(fileName, storageType))
-            {
-                writer.Write(generated);
-                writer.Flush();
-            }
-            string path = GetLocalStorageAbsolutePath(fileName);
+            string path = GeneratedFiles.Write(fileName, generated);
             WarningDetectorCache[vanillaModel] = path;
             return path;
         }
@@ -965,15 +948,10 @@ namespace DynamicFloorPlanSign.Client.Rendering
             if (ModModelCopies.TryGetValue(key, out copy))
                 return copy;
             string fileName = "ModSignPart_" + Fnv1A64(key).ToString("X16") + "_" + SessionStamp + ".mwm";
-            copy = GetLocalStorageAbsolutePath(fileName);
+            copy = GeneratedFiles.PathOf(fileName);
             ModModelCopies[key] = copy;
             byte[] bytes = ReadSignModel(file, info);
-            using (BinaryWriter writer = MyAPIGateway.Utilities.WriteBinaryFileInLocalStorage(fileName,
-                       typeof(DynamicFloorPlanSignSession)))
-            {
-                writer.Write(bytes);
-                writer.Flush();
-            }
+            GeneratedFiles.Write(fileName, bytes);
             WarningGeometry[copy] = bytes;
             return copy;
         }
@@ -1871,7 +1849,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         /// The generated alphamask of every page (sign font or mod sprite) the quads use. False while one is still being generated
         /// (<paramref name="onReady"/> runs when it is); quads of a page that cannot be generated are dropped.
         /// </summary>
-        static bool ResolvePages(List<WarningQuad> quads, Type storageType, Action onReady,
+        static bool ResolvePages(List<WarningQuad> quads, Action onReady,
             out Dictionary<Common.SignPage, string> pages)
         {
             pages = new Dictionary<Common.SignPage, string>();
@@ -1883,7 +1861,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 if (page == null || pages.ContainsKey(page) || unavailable.Contains(page))
                     continue;
                 string path;
-                if (GlyphTextures.TryGetMask(page, storageType, onReady, out path))
+                if (GlyphTextures.TryGetMask(page, onReady, out path))
                     pages[page] = path;
                 else if (GlyphTextures.IsUnavailable(page))
                     unavailable.Add(page);
@@ -1899,7 +1877,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
         static byte[] BuildWarningModelBytes(WarningFace face, WarningSignInfo info, WarningDesignXml design,
             List<WarningTriangle> triangles, Dictionary<Common.SignPage, string> pages, bool replaceFace,
-            byte[] lodsChunk, Type storageType)
+            byte[] lodsChunk)
         {
             MwmContainer model = ParseContainer(GetGeometryBytes(face.GeometryPath));
             if (model.Version < INDEXED_TAG_VERSION)
@@ -1960,7 +1938,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             int newTriangleCount;
             int[] movedTriangles;
             meshPartsTag.Chunk = BuildWarningMeshParts(meshPartsTag.Chunk, model.Version, face, oldVertexCount, triangles,
-                pages, replaceFace, storageType, out newTriangleCount, out movedTriangles);
+                pages, replaceFace, out newTriangleCount, out movedTriangles);
             RemapModelBvh(model, movedTriangles);
 
             TagEntry modelInfo = model.Find("ModelInfo");
@@ -2007,10 +1985,10 @@ namespace DynamicFloorPlanSign.Client.Rendering
         // A material's textures: the color source as ColorMetal (the vanilla atlas brings its own normal and add maps),
         // the alphamask that cuts it.
         static Dictionary<string, string> MaterialTextures(WarningTriangle t, byte gloss,
-            Dictionary<Common.SignPage, string> pages, Type storageType)
+            Dictionary<Common.SignPage, string> pages)
         {
             string modPath = DynamicFloorPlanSignSession.ModPath;
-            string colorMetal, normalGloss = GlyphTextures.NormalGloss(gloss, storageType), addMaps = GlyphTextures.AddMaps(storageType);
+            string colorMetal, normalGloss = GlyphTextures.NormalGloss(gloss), addMaps = GlyphTextures.AddMaps();
             switch (t.Color)
             {
                 case WarningColorSource.Atlas:
@@ -2022,13 +2000,13 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     addMaps = SignFontTextLayout.NATIVE_ADD_MAPS;
                     break;
                 case WarningColorSource.Ink:
-                    colorMetal = GlyphTextures.ColorMetal(storageType);
+                    colorMetal = GlyphTextures.ColorMetal();
                     break;
                 case WarningColorSource.Page:
                     colorMetal = GlyphTextures.SpriteColorMetal(t.Page);
                     break;
                 default:
-                    colorMetal = GlyphTextures.SolidColorMetal(t.Tint, storageType);
+                    colorMetal = GlyphTextures.SolidColorMetal(t.Tint);
                     break;
             }
             string alphamask;
@@ -2050,7 +2028,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         // The vanilla parts, then one part per material of the design (its color source and alphamask).
         static byte[] BuildWarningMeshParts(byte[] chunk, int version, WarningFace face, int vertexStart,
             List<WarningTriangle> triangles, Dictionary<Common.SignPage, string> pages, bool replaceFace,
-            Type storageType, out int triangleCount, out int[] movedTriangles)
+            out int triangleCount, out int[] movedTriangles)
         {
             List<MeshPart> parts = ParseMeshParts(chunk, version);
             MeshPart signPart = null;
@@ -2134,7 +2112,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 WarningTriangle first = order[i];
                 string key = first.MaterialKey;
                 string name = WARNING_MATERIAL_PREFIX + key;
-                Dictionary<string, string> textures = MaterialTextures(first, face.Gloss, pages, storageType);
+                Dictionary<string, string> textures = MaterialTextures(first, face.Gloss, pages);
                 int[] indices = byMaterial[key].ToArray();
                 if (key == onFaceKey)
                 {

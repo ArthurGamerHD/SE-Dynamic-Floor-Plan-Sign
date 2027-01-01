@@ -11,7 +11,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
 {
     /// <summary>
     /// The MWM side of the sign models: the tag container, its streams and mesh parts, material descriptors, the use
-    /// detector and outline section, half floats, and the generated files in local storage. The signs themselves are
+    /// detector and outline section, and half floats. The signs themselves are
     /// built in RuntimeMwmBuilder.Warning.cs.
     /// </summary>
     internal static partial class RuntimeMwmBuilder
@@ -22,8 +22,6 @@ namespace DynamicFloorPlanSign.Client.Rendering
         const string DETECTOR_DUMMY_NAME = "detector_dynsign_text_1";
 
         const string HIGHLIGHT_SECTION_NAME = "DynSignTextArea_section_1";
-
-        static readonly string[] GeneratedFilePatterns = { "*.mwm", "SignSprite_*.dds", "SignFontMask_*.dds" };
 
         // Part of the generated files' names. The renderer keeps models and textures by name after the world unloads and
         // asks for them while the next one loads, before they are written again; a texture that failed to load then
@@ -346,7 +344,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             y = HalfToFloat((ushort)(packed >> 16));
         }
 
-        public static void ClearSessionCache(Type storageType)
+        public static void ClearSessionCache()
         {
             ClearWarningCache();
             GlyphTextures.ClearSession();
@@ -355,45 +353,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             if (DynamicFloorPlanSignSession.Headless || MyAPIGateway.Utilities.GamePaths == null)
                 return;
 
-            // Do not trust only this session's in-memory list. Old game sessions, mod versions,
-            // crashes, or disconnected clients may have left generated models behind. Scan this
-            // mod's entire LocalStorage scope for them and delete every one.
-            foreach (string pattern in GeneratedFilePatterns)
-                foreach (string file in FindStorageFiles(pattern))
-                    DeleteStorageFile(file, storageType);
-        }
-
-        static string[] FindStorageFiles(string pattern)
-        {
-            try
-            {
-                return PathUtils.GetFilesRecursively(GetLocalStorageRoot(), pattern) ?? new string[0];
-            }
-            catch (Exception e)
-            {
-                VRage.Utils.MyLog.Default.WriteLineAndConsole(
-                    "[DynamicFloorPlanSign] failed to enumerate cached " + pattern + " files: " + e);
-                return new string[0];
-            }
-        }
-
-        static void DeleteStorageFile(string fullPath, Type storageType)
-        {
-            if (string.IsNullOrWhiteSpace(fullPath))
-                return;
-            string relativePath = MakeLocalStorageRelativePath(GetLocalStorageRoot(), fullPath);
-            if (string.IsNullOrWhiteSpace(relativePath))
-                return;
-
-            try
-            {
-                MyAPIGateway.Utilities.DeleteFileInLocalStorage(relativePath, storageType);
-            }
-            catch (Exception e)
-            {
-                VRage.Utils.MyLog.Default.WriteLineAndConsole(
-                    "[DynamicFloorPlanSign] failed to delete cached file '" + relativePath + "': " + e);
-            }
+            GeneratedFiles.Clear();
         }
 
         static string GetLocalStorageRoot()
@@ -410,24 +370,6 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 return null;
 
             return Path.Combine(GetLocalStorageRoot(), fileName);
-        }
-
-        static string MakeLocalStorageRelativePath(string storageRoot, string fullPath)
-        {
-            if (string.IsNullOrEmpty(storageRoot) || string.IsNullOrEmpty(fullPath))
-                return null;
-
-            string root = PathUtils.Normalize(storageRoot);
-            string path = PathUtils.Normalize(fullPath);
-
-            if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase))
-                return null;
-
-            int start = root.Length;
-            while (start < path.Length && (path[start] == '\\' || path[start] == '/'))
-                start++;
-
-            return start < path.Length ? path.Substring(start) : null;
         }
 
         internal static byte[] ReadAllBytes(BinaryReader reader)

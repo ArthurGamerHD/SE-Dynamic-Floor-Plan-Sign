@@ -15,8 +15,8 @@ namespace DynamicFloorPlanSign.Client.Rendering
 {
     internal static class GlyphTextures
     {
-        const string COLOR_METAL_FILE = "SignGlyph_cm.dds";
-        const string ADD_MAPS_FILE = "SignGlyph_add.dds";
+        const string COLOR_METAL_FILE = "SignGlyph_cm";
+        const string ADD_MAPS_FILE = "SignGlyph_add";
         const string NORMAL_GLOSS_PREFIX = "SignGlyph_ng_";
         // The vanilla sign atlas's average, for a face whose own gloss cannot be read.
         const byte DEFAULT_GLOSS = 200;
@@ -25,38 +25,37 @@ namespace DynamicFloorPlanSign.Client.Rendering
         const int GLOSS_SAMPLES = 16;
         const string MASK_PREFIX = "SignFontMask_";
         const string SPRITE_PREFIX = "SignSprite_";
-        const int DDS_HEADER_BYTES = 148;
-        const int BC7_BLOCK_BYTES = 16;
 
         sealed class MaskJob
         {
             public SignPage Page;
-            public Type StorageType;
-            public string FileName;
+            public string MaskPath;
+            public string ColorPath;
             public Exception Error;
             public readonly List<Action> Waiters = new List<Action>();
         }
 
         static readonly Dictionary<SignPage, string> Masks = new Dictionary<SignPage, string>();
+        static readonly Dictionary<SignPage, string> SpriteColors = new Dictionary<SignPage, string>();
         static readonly Dictionary<SignPage, MaskJob> Pending = new Dictionary<SignPage, MaskJob>();
         static readonly HashSet<SignPage> Failed = new HashSet<SignPage>();
         static readonly Dictionary<string, string> Solids = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        public static string ColorMetal(Type storageType)
+        public static string ColorMetal()
         {
-            return EnsureSolid(COLOR_METAL_FILE, 0, 0, 0, 33, SpaceEngineersTextureKind.ColorMetal, storageType);
+            return EnsureSolid(COLOR_METAL_FILE, 0, 0, 0, 33, SpaceEngineersTextureKind.ColorMetal);
         }
 
-        public static string AddMaps(Type storageType)
+        public static string AddMaps()
         {
-            return EnsureSolid(ADD_MAPS_FILE, 255, 0, 255, 0, SpaceEngineersTextureKind.Add, storageType);
+            return EnsureSolid(ADD_MAPS_FILE, 255, 0, 255, 0, SpaceEngineersTextureKind.Add);
         }
 
         /// <summary>Flat normals with one gloss: the one the sign's own face has.</summary>
-        public static string NormalGloss(byte gloss, Type storageType)
+        public static string NormalGloss(byte gloss)
         {
-            return EnsureSolid(NORMAL_GLOSS_PREFIX + gloss.ToString("X2") + ".dds", 128, 128, 255, gloss,
-                SpaceEngineersTextureKind.NormalGloss, storageType);
+            return EnsureSolid(NORMAL_GLOSS_PREFIX + gloss.ToString("X2"), 128, 128, 255, gloss,
+                SpaceEngineersTextureKind.NormalGloss);
         }
 
         /// <summary>
@@ -140,10 +139,10 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         /// <summary>A solid ColorMetal texture of one color (0xRRGGBB, metalness 0): a warning sign layer's tint.</summary>
-        public static string SolidColorMetal(int rgb, Type storageType)
+        public static string SolidColorMetal(int rgb)
         {
-            return EnsureSolid("SignTint_" + (rgb & 0xFFFFFF).ToString("X6") + "_cm.dds", (byte)(rgb >> 16),
-                (byte)(rgb >> 8), (byte)rgb, 0, SpaceEngineersTextureKind.ColorMetal, storageType);
+            return EnsureSolid("SignTint_" + (rgb & 0xFFFFFF).ToString("X6") + "_cm", (byte)(rgb >> 16),
+                (byte)(rgb >> 8), (byte)rgb, 0, SpaceEngineersTextureKind.ColorMetal);
         }
 
         /// <summary>
@@ -152,7 +151,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         /// calls <paramref name="onReady"/> on the main thread once it finishes, and returns false. Pages whose
         /// generation failed stay unavailable for the session.
         /// </summary>
-        public static bool TryGetMask(SignPage page, Type storageType, Action onReady, out string path)
+        public static bool TryGetMask(SignPage page, Action onReady, out string path)
         {
             path = null;
             if (DynamicFloorPlanSignSession.Headless)
@@ -168,7 +167,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             MaskJob job;
             if (!Pending.TryGetValue(page, out job))
             {
-                job = new MaskJob { Page = page, StorageType = storageType };
+                job = new MaskJob { Page = page };
                 Pending[page] = job;
                 MyAPIGateway.Parallel.StartBackground(() => GenerateMask(job), () => CompleteMask(job));
             }
@@ -183,13 +182,11 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return Failed.Contains(page);
         }
 
-        /// <summary>
-        /// Forgets this session's textures. The page textures' files are deleted with the models; the solid ones stay:
-        /// their names are the same in every session, and the renderer asks for them again while the next world loads.
-        /// </summary>
+        /// <summary>Forgets this session's textures; their files are deleted with the models.</summary>
         public static void ClearSession()
         {
             Masks.Clear();
+            SpriteColors.Clear();
             Pending.Clear();
             Failed.Clear();
             Solids.Clear();
@@ -215,7 +212,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     return;
                 }
                 var bitmap = (SignFontBitmap)job.Page;
-                job.FileName = PageFileName(MASK_PREFIX, bitmap.Path,
+                string fileName = PageFileName(MASK_PREFIX, bitmap.Path,
                     bitmap.Key + "|" + bitmap.Font.Name + "|" + bitmap.Font.MaskDilation, "_alphamask");
 
                 byte[] source = ReadBitmapBytes(bitmap);
@@ -226,32 +223,12 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     mask[i] = pixels[i * 4 + 3];
 
                 mask = Dilate(mask, decoded.Width, decoded.Height, bitmap.Font.MaskDilation);
-                WriteStorageFile(job.FileName, AlphamaskDds.Encode(mask, decoded.Width, decoded.Height), job.StorageType);
+                job.MaskPath = GeneratedFiles.Write(fileName, AlphamaskDds.Encode(mask, decoded.Width, decoded.Height));
             }
             catch (Exception e)
             {
                 job.Error = e;
             }
-        }
-
-        static int PageBytes(int width, int height, int mips)
-        {
-            int length = DDS_HEADER_BYTES;
-            for (int i = 0; i < mips; i++)
-                length += (Math.Max(1, width >> i) + 3) / 4 * ((Math.Max(1, height >> i) + 3) / 4) * BC7_BLOCK_BYTES;
-            return length;
-        }
-
-        // The game may have been closed while the file was being written.
-        static bool IsComplete(string fileName, Type storageType)
-        {
-            if (!MyAPIGateway.Utilities.FileExistsInLocalStorage(fileName, storageType))
-                return false;
-            byte[] dds;
-            using (BinaryReader reader = MyAPIGateway.Utilities.ReadBinaryFileInLocalStorage(fileName, storageType))
-                dds = RuntimeMwmBuilder.ReadAllBytes(reader);
-            return dds.Length > DDS_HEADER_BYTES && dds.Length ==
-                PageBytes(BitConverter.ToInt32(dds, 16), BitConverter.ToInt32(dds, 12), BitConverter.ToInt32(dds, 28));
         }
 
         static string PageFileName(string prefix, string path, string key, string part)
@@ -269,7 +246,6 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
         static void GenerateSprite(MaskJob job, RawRgbaBitmap bitmap, bool hasColors)
         {
-            job.FileName = SpriteFileName(job.Page, "_alphamask");
             byte[] pixels = bitmap.Pixels;
             var mask = new byte[bitmap.Width * bitmap.Height];
             for (int i = 0; i < mask.Length; i++)
@@ -280,17 +256,18 @@ namespace DynamicFloorPlanSign.Client.Rendering
             }
             if (hasColors)
             {
-                WriteStorageFile(SpriteFileName(job.Page, "_cm"),
-                    DdsEncoder.Encode(bitmap, SpaceEngineersTextureProfiles.CreateTexture(SpaceEngineersTextureKind.ColorMetal)),
-                    job.StorageType);
+                job.ColorPath = GeneratedFiles.Write(SpriteFileName(job.Page, "_cm"),
+                    DdsEncoder.Encode(bitmap, SpaceEngineersTextureProfiles.CreateTexture(SpaceEngineersTextureKind.ColorMetal)));
             }
-            WriteStorageFile(job.FileName, AlphamaskDds.Encode(mask, bitmap.Width, bitmap.Height), job.StorageType);
+            job.MaskPath = GeneratedFiles.Write(SpriteFileName(job.Page, "_alphamask"),
+                AlphamaskDds.Encode(mask, bitmap.Width, bitmap.Height));
         }
 
         /// <summary>A mod or recolored sprite's colors, once <see cref="TryGetMask"/> has its alphamask.</summary>
         public static string SpriteColorMetal(SignPage sprite)
         {
-            return RuntimeMwmBuilder.GetLocalStorageAbsolutePath(SpriteFileName(sprite, "_cm"));
+            string path;
+            return SpriteColors.TryGetValue(sprite, out path) ? path : null;
         }
 
         static void CompleteMask(MaskJob job)
@@ -310,7 +287,9 @@ namespace DynamicFloorPlanSign.Client.Rendering
             }
             else
             {
-                Masks[job.Page] = RuntimeMwmBuilder.GetLocalStorageAbsolutePath(job.FileName);
+                Masks[job.Page] = job.MaskPath;
+                if (job.ColorPath != null)
+                    SpriteColors[job.Page] = job.ColorPath;
             }
 
             for (int i = 0; i < job.Waiters.Count; i++)
@@ -376,40 +355,23 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 return RuntimeMwmBuilder.ReadAllBytes(reader);
         }
 
-        static string EnsureSolid(string fileName, byte r, byte g, byte b, byte a, SpaceEngineersTextureKind kind,
-            Type storageType)
+        static string EnsureSolid(string name, byte r, byte g, byte b, byte a, SpaceEngineersTextureKind kind)
         {
             if (DynamicFloorPlanSignSession.Headless)
                 return null;
 
             string path;
-            if (Solids.TryGetValue(fileName, out path))
+            if (Solids.TryGetValue(name, out path))
                 return path;
 
-            if (!IsComplete(fileName, storageType))
-            {
-                RawRgbaBitmap solid = new RawRgbaBitmap(4, 4);
-                for (int y = 0; y < 4; y++)
-                    for (int x = 0; x < 4; x++)
-                        solid.SetPixel(x, y, r, g, b, a);
-                WriteStorageFile(fileName, DdsEncoder.Encode(solid, SpaceEngineersTextureProfiles.CreateTexture(kind)), storageType);
-            }
-
-            path = RuntimeMwmBuilder.GetLocalStorageAbsolutePath(fileName);
-            Solids[fileName] = path;
+            RawRgbaBitmap solid = new RawRgbaBitmap(4, 4);
+            for (int y = 0; y < 4; y++)
+                for (int x = 0; x < 4; x++)
+                    solid.SetPixel(x, y, r, g, b, a);
+            path = GeneratedFiles.Write(name + "_" + RuntimeMwmBuilder.SessionStamp + ".dds",
+                DdsEncoder.Encode(solid, SpaceEngineersTextureProfiles.CreateTexture(kind)));
+            Solids[name] = path;
             return path;
-        }
-
-        static void WriteStorageFile(string fileName, byte[] data, Type storageType)
-        {
-            if (DynamicFloorPlanSignSession.Headless)
-                return;
-
-            using (BinaryWriter writer = MyAPIGateway.Utilities.WriteBinaryFileInLocalStorage(fileName, storageType))
-            {
-                writer.Write(data);
-                writer.Flush();
-            }
         }
 
         static string FileStem(string path)

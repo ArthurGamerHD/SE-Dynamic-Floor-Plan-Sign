@@ -120,7 +120,7 @@ namespace DynamicFloorPlanSign
             {
                 // Null while a mod font's page is being generated: the callback applies the model when it is ready.
                 renderModel = RuntimeMwmBuilder.BuildWarningModel(vanillaModel, face, design,
-                    typeof(DynamicFloorPlanSignSession), () => RestoreBlockModel(block));
+                    () => RestoreBlockModel(block));
             }
             catch (Exception e)
             {
@@ -149,7 +149,7 @@ namespace DynamicFloorPlanSign
                 return;
             try
             {
-                renderModel = RuntimeMwmBuilder.BuildWarningDetectorModel(vanillaModel, face, typeof(DynamicFloorPlanSignSession));
+                renderModel = RuntimeMwmBuilder.BuildWarningDetectorModel(vanillaModel, face);
             }
             catch (Exception e)
             {
