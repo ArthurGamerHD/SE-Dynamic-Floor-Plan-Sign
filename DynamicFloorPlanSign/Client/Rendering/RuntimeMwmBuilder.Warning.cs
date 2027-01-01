@@ -427,7 +427,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
         }
 
         // Bump when the model's layout changes, so files of an older build are never taken for this one's.
-        const int SIGN_MODEL_FORMAT = 13;
+        const int SIGN_MODEL_FORMAT = 14;
 
         /// <summary>
         /// The hash naming a sign's model: the model format, the geometry of the face and its LODs, the face's place in
@@ -998,10 +998,14 @@ namespace DynamicFloorPlanSign.Client.Rendering
             TagEntry meshParts = Required(model, "MeshParts");
             List<MeshPart> parts = ParseMeshParts(meshParts.Chunk, model.Version);
             int triangles = 0;
+            var movedTriangles = new List<int>();
             bool found = false;
             for (int i = 0; i < parts.Count; i++)
             {
                 MeshPart part = parts[i];
+                int partStart = movedTriangles.Count;
+                for (int t = 0; t < part.Indices.Length / 3; t++)
+                    movedTriangles.Add(triangles + t);
                 if (string.Equals(part.MaterialName, FloorPlanFace.ATLAS, StringComparison.OrdinalIgnoreCase))
                 {
                     // The letters, marker and frame lie on planes of their own, 1 to 3 mm in front of the plate.
@@ -1010,8 +1014,12 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     if (planes.Count == 0)
                         throw new InvalidOperationException(path + " has no plate.");
                     var kept = new List<int>();
+                    // What is taken out has no triangle of its own any more: it stands for one of the plate.
+                    for (int t = 0; t < part.Indices.Length / 3; t++)
+                        movedTriangles[partStart + t] = triangles;
                     foreach (int t in planes[plate])
                     {
+                        movedTriangles[partStart + t / 3] = triangles + kept.Count / 3;
                         kept.Add(part.Indices[t]);
                         kept.Add(part.Indices[t + 1]);
                         kept.Add(part.Indices[t + 2]);
@@ -1024,6 +1032,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             if (!found)
                 throw new InvalidOperationException("The floor plan template has no " + FloorPlanFace.ATLAS + " part.");
             meshParts.Chunk = WriteMeshParts(parts, meshParts.Chunk.Length);
+            RemapModelBvh(model, movedTriangles.ToArray());
             TagEntry modelInfo = model.Find("ModelInfo");
             if (modelInfo != null)
                 modelInfo.Chunk = PatchModelInfo(modelInfo.Chunk, triangles, vertexCount);
@@ -1924,8 +1933,10 @@ namespace DynamicFloorPlanSign.Client.Rendering
             }
 
             int newTriangleCount;
+            int[] movedTriangles;
             meshPartsTag.Chunk = BuildWarningMeshParts(meshPartsTag.Chunk, model.Version, face, oldVertexCount, triangles,
-                pages, replaceFace, storageType, out newTriangleCount);
+                pages, replaceFace, storageType, out newTriangleCount, out movedTriangles);
+            RemapModelBvh(model, movedTriangles);
 
             TagEntry modelInfo = model.Find("ModelInfo");
             if (modelInfo != null)
@@ -2014,26 +2025,36 @@ namespace DynamicFloorPlanSign.Client.Rendering
         // The vanilla parts, then one part per material of the design (its color source and alphamask).
         static byte[] BuildWarningMeshParts(byte[] chunk, int version, WarningFace face, int vertexStart,
             List<WarningTriangle> triangles, Dictionary<Common.SignPage, string> pages, bool replaceFace,
-            Type storageType, out int triangleCount)
+            Type storageType, out int triangleCount, out int[] movedTriangles)
         {
             List<MeshPart> parts = ParseMeshParts(chunk, version);
             MeshPart signPart = null;
+            int signStart = 0, oldTriangleCount = 0;
             for (int i = 0; i < parts.Count; i++)
             {
                 if (string.Equals(parts[i].MaterialName, face.MaterialName, StringComparison.Ordinal))
+                {
                     signPart = parts[i];
+                    signStart = oldTriangleCount;
+                }
+                oldTriangleCount += parts[i].Indices.Length / 3;
             }
             if (signPart == null)
                 throw new InvalidOperationException("Warning sign part " + face.MaterialName + " was not found.");
+            movedTriangles = new int[oldTriangleCount];
+            for (int i = 0; i < oldTriangleCount; i++)
+                movedTriangles[i] = i;
             if (replaceFace)
             {
                 // The base covers the plate: the vanilla face goes, rim and all, and the design replaces it.
                 var surfaceTriangles = new HashSet<int>(face.SurfaceTriangleOffsets);
                 var kept = new List<int>(signPart.Indices.Length);
+                int signEnd = signStart + signPart.Indices.Length / 3;
                 for (int t = 0; t + 2 < signPart.Indices.Length; t += 3)
                 {
                     if (surfaceTriangles.Contains(t))
                         continue;
+                    movedTriangles[signStart + t / 3] = signStart + kept.Count / 3;
                     kept.Add(signPart.Indices[t]);
                     kept.Add(signPart.Indices[t + 1]);
                     kept.Add(signPart.Indices[t + 2]);
@@ -2049,6 +2070,9 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     kept.Add(vertex);
                 }
                 signPart.Indices = kept.ToArray();
+                int shift = signStart + kept.Count / 3 - signEnd;
+                for (int i = signEnd; i < oldTriangleCount; i++)
+                    movedTriangles[i] = i + shift;
             }
             triangleCount = 0;
             for (int i = 0; i < parts.Count; i++)
@@ -2056,6 +2080,9 @@ namespace DynamicFloorPlanSign.Client.Rendering
 
             var byMaterial = new Dictionary<string, List<int>>(StringComparer.Ordinal);
             var order = new List<WarningTriangle>();
+            // Where the face's own triangles go, in the order of the face's surface triangles (FaceBaseTriangles).
+            var onFace = new List<int>();
+            string onFaceKey = null;
             for (int t = 0; t < triangles.Count; t++)
             {
                 string key = triangles[t].MaterialKey;
@@ -2067,6 +2094,11 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     order.Add(triangles[t]);
                 }
                 int b = vertexStart + t * 3;
+                if (triangles[t].OnFace)
+                {
+                    onFace.Add(list.Count / 3);
+                    onFaceKey = key;
+                }
                 list.Add(b);
                 list.Add(b + 1);
                 list.Add(b + 2);
@@ -2079,6 +2111,11 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 string name = WARNING_MATERIAL_PREFIX + key;
                 Dictionary<string, string> textures = MaterialTextures(first, face.Gloss, pages, storageType);
                 int[] indices = byMaterial[key].ToArray();
+                if (key == onFaceKey)
+                {
+                    for (int k = 0; k < onFace.Count; k++)
+                        movedTriangles[signStart + face.SurfaceTriangleOffsets[k] / 3] = triangleCount + onFace[k];
+                }
                 parts.Add(new MeshPart
                 {
                     Header = (int)Fnv1A(name),

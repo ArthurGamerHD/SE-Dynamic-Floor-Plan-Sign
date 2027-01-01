@@ -906,6 +906,42 @@ namespace DynamicFloorPlanSign.Client.Rendering
             return w.ToArray();
         }
 
+        // The game's ray tests (the use key's among them) find triangles through this prebuilt tree, which names them by
+        // their place in the mesh parts: moved triangles must be renamed in it, or rays pass through the sign.
+        static void RemapModelBvh(MwmContainer model, int[] movedTriangles)
+        {
+            TagEntry tag = model.Find("ModelBvh");
+            if (tag == null)
+                return;
+            var r = new ByteReader(tag.Chunk);
+            var w = new ByteWriter(tag.Chunk.Length);
+            w.Write(r.ReadString());
+            int length = r.ReadInt32();
+            w.Write(length);
+            if (length > 0)
+            {
+                int nodes = r.ReadInt32();
+                w.Write(nodes);
+                // Bounds and quantization: three vectors.
+                w.Write(r.ReadBytes(9 * 4));
+                for (int i = 0; i < nodes; i++)
+                {
+                    int size = r.ReadInt32();
+                    w.Write(size);
+                    for (int j = 0; j < size; j++)
+                    {
+                        // Negative: not a triangle but the distance to the next branch.
+                        int triangle = r.ReadInt32();
+                        w.Write(triangle >= 0 && triangle < movedTriangles.Length ? movedTriangles[triangle] : triangle);
+                    }
+                    // The node's quantized box: six ushorts.
+                    w.Write(r.ReadBytes(6 * 2));
+                }
+            }
+            w.Write(r.ReadRemainingBytes());
+            tag.Chunk = w.ToArray();
+        }
+
         static void SetLods(MwmContainer model, byte[] chunk)
         {
             TagEntry lods = model.Find("LODs");
