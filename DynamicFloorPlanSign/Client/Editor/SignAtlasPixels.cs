@@ -10,6 +10,7 @@ using DynamicFloorPlanSign.Common.Warning;
 using Sandbox.ModAPI;
 using VRage.Game;
 using VRage.Utils;
+using VRageMath;
 
 namespace DynamicFloorPlanSign.Client.Editor
 {
@@ -27,6 +28,7 @@ namespace DynamicFloorPlanSign.Client.Editor
         public readonly byte[] Rgba;
         public readonly int Width;
         public readonly int Height;
+        readonly Dictionary<string, Color> _mainColors = new Dictionary<string, Color>(StringComparer.Ordinal);
 
         SignAtlasPixels(byte[] rgba, int width, int height)
         {
@@ -227,6 +229,18 @@ namespace DynamicFloorPlanSign.Client.Editor
                 return RuntimeMwmBuilder.ReadAllBytes(reader);
         }
 
+        /// <summary>A sprite's main color, the one a recolored base replaces. Game thread.</summary>
+        public Color MainColor(SignSprite sprite)
+        {
+            Color color;
+            if (!_mainColors.TryGetValue(sprite.Name, out color))
+            {
+                color = RecoloredSprite.MainColor(Rgba, Width, sprite.X, sprite.Y, sprite.Width, sprite.Height);
+                _mainColors[sprite.Name] = color;
+            }
+            return color;
+        }
+
         /// <summary>Bilinear sample at texture coordinates (0..1): straight RGBA as 0..255 floats.</summary>
         public void Sample(float u, float v, out float r, out float g, out float b, out float a)
         {
@@ -277,6 +291,8 @@ namespace DynamicFloorPlanSign.Client.Editor
         readonly SignAtlasPixels _atlas;
         readonly SignAtlasPixels _vanilla;
         readonly Dictionary<SignPage, SignAtlasPixels> _pages;
+        // Filled up front: the previews sample from several threads.
+        readonly Dictionary<SignPage, Color> _mainColors = new Dictionary<SignPage, Color>();
 
         SignPixelSampler(SignAtlasPixels atlas, SignAtlasPixels vanilla, Dictionary<SignPage, SignAtlasPixels> pages)
         {
@@ -317,6 +333,12 @@ namespace DynamicFloorPlanSign.Client.Editor
             if (pending)
                 return false;
             sampler = new SignPixelSampler(atlas, vanilla, pages);
+            for (int i = 0; atlas != null && quads != null && i < quads.Count; i++)
+            {
+                var recolored = quads[i].Page as RecoloredSprite;
+                if (recolored != null)
+                    sampler._mainColors[recolored] = atlas.MainColor(recolored.Sprite);
+            }
             return true;
         }
 
@@ -368,6 +390,9 @@ namespace DynamicFloorPlanSign.Client.Editor
                     }
                     break;
             }
+            var recolored = q.Page as RecoloredSprite;
+            if (recolored != null && _atlas != null)
+                recolored.Recolor(_mainColors[recolored], ref r, ref g, ref b);
             return true;
         }
     }

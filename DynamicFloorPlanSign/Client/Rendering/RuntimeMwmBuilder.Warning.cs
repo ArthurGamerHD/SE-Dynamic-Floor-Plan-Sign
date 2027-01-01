@@ -285,7 +285,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
             Tint,
             /// <summary>The classic labels' ink for mod fonts (GlyphTextures.ColorMetal).</summary>
             Ink,
-            /// <summary><see cref="WarningQuad.Page"/>'s own colors (another mod's color sprite).</summary>
+            /// <summary><see cref="WarningQuad.Page"/>'s own colors (another mod's color sprite, a recolored base).</summary>
             Page
         }
 
@@ -368,6 +368,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 return cached;
 
             List<WarningQuad> quads = BuildWarningQuads(design, info);
+            UseRecoloredTextures(quads);
             Dictionary<Common.SignPage, string> pages;
             if (!ResolvePages(quads, storageType, onTexturesReady, out pages))
                 return null;
@@ -405,6 +406,26 @@ namespace DynamicFloorPlanSign.Client.Rendering
             string path = GetLocalStorageAbsolutePath(fileName);
             WarningModelCache[cacheKey] = path;
             return path;
+        }
+
+        // Recolored sprites lie in the atlas for the previews; the model samples each from a texture of its own.
+        static void UseRecoloredTextures(List<WarningQuad> quads)
+        {
+            for (int i = 0; i < quads.Count; i++)
+            {
+                WarningQuad quad = quads[i];
+                var recolored = quad.Page as RecoloredSprite;
+                if (recolored == null)
+                    continue;
+                float x = SignSpriteTexture.MARGIN - recolored.Sprite.X, y = SignSpriteTexture.MARGIN - recolored.Sprite.Y;
+                quad.U0 = (quad.U0 * SignAtlasMap.Width + x) / recolored.Width;
+                quad.U1 = (quad.U1 * SignAtlasMap.Width + x) / recolored.Width;
+                quad.V0 = (quad.V0 * SignAtlasMap.Height + y) / recolored.Height;
+                quad.V1 = (quad.V1 * SignAtlasMap.Height + y) / recolored.Height;
+                quad.Color = WarningColorSource.Page;
+                quad.Mask = WarningMaskSource.Page;
+                quads[i] = quad;
+            }
         }
 
         static byte[] BuildWarningFaceBytes(WarningFace face, WarningSignInfo info, WarningDesignXml design,
@@ -1348,6 +1369,10 @@ namespace DynamicFloorPlanSign.Client.Rendering
                         Color = WarningColorSource.Page, Mask = WarningMaskSource.Page, Page = sprite.Texture
                     };
                 }
+                else if (!string.IsNullOrEmpty(image.Color))
+                {
+                    material.Page = new RecoloredSprite(sprite, ColorOr(image.Color, 0xFFFFFF));
+                }
                 if (mask != null && mask.Sprite == FloorPlanFace.BACKGROUND_SPRITE)
                 {
                     AddFloorPlanBackground(quads, mask, w, h, sprite, ColorOr(mask.Color, 0xF6BE0E), atlasW, atlasH);
@@ -2000,7 +2025,7 @@ namespace DynamicFloorPlanSign.Client.Rendering
                     colorMetal = GlyphTextures.ColorMetal(storageType);
                     break;
                 case WarningColorSource.Page:
-                    colorMetal = GlyphTextures.SpriteColorMetal((SignSpriteTexture)t.Page);
+                    colorMetal = GlyphTextures.SpriteColorMetal(t.Page);
                     break;
                 default:
                     colorMetal = GlyphTextures.SolidColorMetal(t.Tint, storageType);

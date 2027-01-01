@@ -90,10 +90,12 @@ namespace DynamicFloorPlanSign.Common.Warning
         public abstract WarningLayerXml Clone();
     }
 
-    /// <summary>A color sprite (a base), drawn as it is. Width/Height 0: the sprite's own size.</summary>
+    /// <summary>A color sprite (a base), drawn in its own colors. Width/Height 0: the sprite's own size.</summary>
     public class WarningImageLayerXml : WarningLayerXml
     {
         [XmlAttribute("sprite")] public string Sprite;
+        /// <summary>A base's main color (#RRGGBB) in place of its own; its black and white stay. None: its own.</summary>
+        [XmlAttribute("color")] public string Color;
 
         public bool ShouldSerializeWidth()
         {

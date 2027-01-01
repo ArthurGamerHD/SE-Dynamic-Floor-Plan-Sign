@@ -82,7 +82,7 @@ namespace DynamicFloorPlanSign.Common.Warning
 
         // Block compression needs sides in fours, also after the game has skipped up to two mips (low texture quality);
         // Direct3D on Windows refuses other sizes.
-        static int Padded(int side)
+        internal static int Padded(int side)
         {
             return (side + 2 * MARGIN + 15) / 16 * 16;
         }

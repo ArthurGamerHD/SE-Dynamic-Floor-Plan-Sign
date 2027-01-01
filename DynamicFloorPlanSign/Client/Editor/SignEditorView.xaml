@@ -222,10 +222,10 @@
               <StackPanel Spacing="6" IsVisible="{Binding IsColorable}">
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBlock Classes="label" Text="Color" VerticalAlignment="Center" />
-                  <!-- Sign-font text: back to the font's own ink (no color). -->
-                  <Button Grid.Column="1" Classes="dialog-button" Command="{Binding FontInkCommand}"
-                          IsVisible="{Binding CanUseFontInk}">
-                    <TextBlock Classes="dialog-text" Text="Font ink" />
+                  <!-- Back to no color: the font's own ink (sign-font text), a base's original color. -->
+                  <Button Grid.Column="1" Classes="dialog-button" Command="{Binding OwnColorCommand}"
+                          IsVisible="{Binding CanUseOwnColor}">
+                    <TextBlock Classes="dialog-text" Text="{Binding OwnColorText}" />
                   </Button>
                 </Grid>
                 <addons:ColorView Classes="sign-ink" Color="{Binding SelectedInk, Mode=TwoWay}"

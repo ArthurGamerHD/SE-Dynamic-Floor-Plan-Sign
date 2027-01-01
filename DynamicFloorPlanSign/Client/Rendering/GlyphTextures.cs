@@ -205,7 +205,13 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 var sprite = job.Page as SignSpriteTexture;
                 if (sprite != null)
                 {
-                    GenerateSprite(job, sprite);
+                    GenerateSprite(job, SpritePixels.Load(sprite), SignAtlasMap.HasColorSprite(sprite));
+                    return;
+                }
+                var recolored = job.Page as RecoloredSprite;
+                if (recolored != null)
+                {
+                    GenerateSprite(job, recolored.Load(), true);
                     return;
                 }
                 var bitmap = (SignFontBitmap)job.Page;
@@ -254,10 +260,16 @@ namespace DynamicFloorPlanSign.Client.Rendering
                    RuntimeMwmBuilder.SessionStamp + part + ".dds";
         }
 
-        static void GenerateSprite(MaskJob job, SignSpriteTexture sprite)
+        static string SpriteFileName(SignPage page, string part)
         {
-            job.FileName = PageFileName(SPRITE_PREFIX, sprite.Path, sprite.Key, "_alphamask");
-            RawRgbaBitmap bitmap = SpritePixels.Load(sprite);
+            var sprite = page as SignSpriteTexture;
+            return PageFileName(SPRITE_PREFIX, sprite != null ? sprite.Path : ((RecoloredSprite)page).Sprite.Name,
+                page.Key, part);
+        }
+
+        static void GenerateSprite(MaskJob job, RawRgbaBitmap bitmap, bool hasColors)
+        {
+            job.FileName = SpriteFileName(job.Page, "_alphamask");
             byte[] pixels = bitmap.Pixels;
             var mask = new byte[bitmap.Width * bitmap.Height];
             for (int i = 0; i < mask.Length; i++)
@@ -266,19 +278,19 @@ namespace DynamicFloorPlanSign.Client.Rendering
                 // Alpha is the metalness of a ColorMetal texture.
                 pixels[i * 4 + 3] = 0;
             }
-            if (SignAtlasMap.HasColorSprite(sprite))
+            if (hasColors)
             {
-                WriteStorageFile(PageFileName(SPRITE_PREFIX, sprite.Path, sprite.Key, "_cm"),
+                WriteStorageFile(SpriteFileName(job.Page, "_cm"),
                     DdsEncoder.Encode(bitmap, SpaceEngineersTextureProfiles.CreateTexture(SpaceEngineersTextureKind.ColorMetal)),
                     job.StorageType);
             }
             WriteStorageFile(job.FileName, AlphamaskDds.Encode(mask, bitmap.Width, bitmap.Height), job.StorageType);
         }
 
-        /// <summary>A mod sprite texture's colors, once <see cref="TryGetMask"/> has its alphamask.</summary>
-        public static string SpriteColorMetal(SignSpriteTexture sprite)
+        /// <summary>A mod or recolored sprite's colors, once <see cref="TryGetMask"/> has its alphamask.</summary>
+        public static string SpriteColorMetal(SignPage sprite)
         {
-            return RuntimeMwmBuilder.GetLocalStorageAbsolutePath(PageFileName(SPRITE_PREFIX, sprite.Path, sprite.Key, "_cm"));
+            return RuntimeMwmBuilder.GetLocalStorageAbsolutePath(SpriteFileName(sprite, "_cm"));
         }
 
         static void CompleteMask(MaskJob job)

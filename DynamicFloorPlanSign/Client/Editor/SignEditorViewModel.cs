@@ -63,7 +63,10 @@ namespace DynamicFloorPlanSign.Client.Editor
         bool _hasSelection, _isTextSelected, _isSpriteSelected, _isRectSelected, _isColorable;
         string _selectedText = string.Empty;
         int _selectedFontIndex, _selectedAlignIndex = 1;
-        bool _inkOption;
+        bool _ownColorOption;
+        // The selected base's original main color; white until the atlas is decoded.
+        Color _baseColor = Color.White;
+        bool _baseColorRequested;
         string _selectedColor = DEFAULT_COLOR;
         float _selectedHeight, _selectedSpacing, _selectedSqueeze, _selectedSize, _selectedBoxWidth, _selectedRadius,
             _selectedRotation;
@@ -149,7 +152,7 @@ namespace DynamicFloorPlanSign.Client.Editor
             FlipCommand = new DelegateCommand(_ => FlipSelected());
             TurnBaseLeftCommand = new DelegateCommand(_ => TurnBase(90));
             TurnBaseRightCommand = new DelegateCommand(_ => TurnBase(-90));
-            FontInkCommand = new DelegateCommand(_ => UseFontInk());
+            OwnColorCommand = new DelegateCommand(_ => UseOwnColor());
             UngroupCommand = new DelegateCommand(_ => UngroupSelected());
             RevertCommand = new DelegateCommand(_ => Load(_initialDesign));
             ResetViewCommand = new DelegateCommand(_ => { if (ResetViewRequested != null) ResetViewRequested(); });
@@ -185,11 +188,13 @@ namespace DynamicFloorPlanSign.Client.Editor
         /// <summary>The color picker's sample row.</summary>
         public IList<Color> InkSamples { get { return InkSampleColors; } }
 
-        /// <summary>Sign-font text: it may draw in the font's own ink (no color, as the classic labels).</summary>
-        public bool CanUseFontInk { get { return _inkOption; } }
+        /// <summary>
+        /// The selection has a color of its own to go back to (no color set): sign-font text its font's ink (as the
+        /// classic labels), a base its original color.
+        /// </summary>
+        public bool CanUseOwnColor { get { return _ownColorOption; } }
 
-        /// <summary>The selection draws in its font's own ink.</summary>
-        public bool IsFontInk { get { return _inkOption && _selectedColor.Trim().Length == 0; } }
+        public string OwnColorText { get { return _primary is WarningImageLayerXml ? "Original" : "Font ink"; } }
 
         // The sliders' ranges, in design units (see the constructor).
         public float TextHeightMinimum { get; private set; }
@@ -243,7 +248,7 @@ namespace DynamicFloorPlanSign.Client.Editor
 
         /// <summary>A floor plan sign: the Add menu offers the classic marker (chevron and brackets).</summary>
         public bool CanAddMarker { get { return _info.IsFloorPlan; } }
-        public ICommand FontInkCommand { get; private set; }
+        public ICommand OwnColorCommand { get; private set; }
         public ICommand UngroupCommand { get; private set; }
         public ICommand RevertCommand { get; private set; }
         public ICommand ResetViewCommand { get; private set; }
@@ -464,14 +469,13 @@ namespace DynamicFloorPlanSign.Client.Editor
                 if (!RaiseAndSetIfChanged(ref _selectedColor, value ?? string.Empty, nameof(SelectedColor)))
                     return;
                 RaisePropertyChanged<Color>(nameof(SelectedInk));
-                RaisePropertyChanged<bool>(nameof(IsFontInk));
                 if (_updating)
                     return;
                 int rgb;
                 string color;
                 if (WarningDesignCodec.TryParseColor(_selectedColor, out rgb))
                     color = WarningDesignCodec.FormatColor(rgb);
-                else if (_inkOption && _selectedColor.Trim().Length == 0)
+                else if (_ownColorOption && _selectedColor.Trim().Length == 0)
                     color = null;
                 else
                     return;
@@ -482,8 +486,8 @@ namespace DynamicFloorPlanSign.Client.Editor
         }
 
         /// <summary>
-        /// The selection's color for the color picker (font ink shows as white); a picked color applies to the
-        /// selection as <see cref="SelectedColor"/>.
+        /// The selection's color for the color picker (font ink shows as white, a base's own color as it is); a picked
+        /// color applies to the selection as <see cref="SelectedColor"/>.
         /// </summary>
         public Color SelectedInk
         {
@@ -492,7 +496,7 @@ namespace DynamicFloorPlanSign.Client.Editor
                 int rgb;
                 return WarningDesignCodec.TryParseColor(_selectedColor, out rgb)
                     ? new Color((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF)
-                    : Color.White;
+                    : _primary is WarningImageLayerXml ? _baseColor : Color.White;
             }
             set
             {
@@ -505,11 +509,25 @@ namespace DynamicFloorPlanSign.Client.Editor
             }
         }
 
-        /// <summary>Back to the font's own ink (sign-font text).</summary>
-        void UseFontInk()
+        /// <summary>Back to the font's own ink (sign-font text) or the base's original color.</summary>
+        void UseOwnColor()
         {
-            if (_inkOption)
+            if (_ownColorOption)
                 SelectedColor = string.Empty;
+        }
+
+        void RefreshBaseColor()
+        {
+            var image = _primary as WarningImageLayerXml;
+            SignSprite sprite;
+            if (image == null || !SignAtlasMap.TryGetSprite(image.Sprite, out sprite))
+                return;
+            SignAtlasPixels atlas;
+            // One callback is enough, however often the selection refreshes meanwhile.
+            Action onReady = _baseColorRequested ? null : (Action)RefreshSelection;
+            _baseColorRequested = true;
+            if (SignAtlasPixels.TryGet(onReady, out atlas))
+                _baseColor = atlas.MainColor(sprite);
         }
 
         public int SelectedAlignIndex
@@ -1016,22 +1034,28 @@ namespace DynamicFloorPlanSign.Client.Editor
                                    (mask == null || mask.Sprite != FloorPlanFace.FRAME_SPRITE);
                 RaisePropertyChanged<bool>(nameof(CanFlip));
                 IsRectSelected = rect != null;
-                IsColorable = text != null || mask != null || rect != null;
+                bool recolorable = image != null && WarningDesignCodec.CanRecolor(image.Sprite);
+                IsColorable = text != null || mask != null || rect != null || recolorable;
                 RaisePropertyChanged<bool>(nameof(IsBaseSelected));
                 RaisePropertyChanged<bool>(nameof(CanResize));
-                bool ink = text != null && SignFontTextLayout.IsSignFont(text.Font);
-                if (ink != _inkOption)
+                bool ownColor = recolorable || text != null && SignFontTextLayout.IsSignFont(text.Font);
+                if (ownColor != _ownColorOption)
                 {
-                    _inkOption = ink;
-                    RaisePropertyChanged<bool>(nameof(CanUseFontInk));
-                    RaisePropertyChanged<bool>(nameof(IsFontInk));
+                    _ownColorOption = ownColor;
+                    RaisePropertyChanged<bool>(nameof(CanUseOwnColor));
                 }
+                RaisePropertyChanged<string>(nameof(OwnColorText));
                 if (_primary == null)
                     return;
                 SelectedRotation = _primary.Rotation;
                 string color = ColorOf(_primary);
-                if (color != null || ink)
+                if (color != null || ownColor)
                     SelectedColor = color ?? string.Empty;
+                if (recolorable)
+                    RefreshBaseColor();
+                // No color set: what the picker shows depends on the layer, not on SelectedColor.
+                if (ownColor && color == null)
+                    RaisePropertyChanged<Color>(nameof(SelectedInk));
                 if (text != null)
                 {
                     SelectedText = text.Text ?? string.Empty;
@@ -1070,6 +1094,9 @@ namespace DynamicFloorPlanSign.Client.Editor
             var mask = layer as WarningMaskLayerXml;
             if (mask != null)
                 return mask.Color;
+            var image = layer as WarningImageLayerXml;
+            if (image != null)
+                return image.Color;
             var rect = layer as WarningRectLayerXml;
             return rect != null ? rect.Color : null;
         }
@@ -1079,6 +1106,9 @@ namespace DynamicFloorPlanSign.Client.Editor
             var text = layer as WarningTextLayerXml;
             if (text != null && (color != null || SignFontTextLayout.IsSignFont(text.Font)))
                 text.Color = color;
+            var image = layer as WarningImageLayerXml;
+            if (image != null && WarningDesignCodec.CanRecolor(image.Sprite))
+                image.Color = color;
             if (color == null)
                 return;
             var mask = layer as WarningMaskLayerXml;

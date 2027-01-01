@@ -190,6 +190,8 @@ namespace DynamicFloorPlanSign.Common.Warning
                 SignSprite sprite;
                 if (!SignAtlasMap.TryGetSprite(image.Sprite, out sprite) || sprite.Kind != SignSpriteKind.Color)
                     return false;
+                int rgb;
+                image.Color = CanRecolor(image.Sprite) && TryParseColor(image.Color, out rgb) ? FormatColor(rgb) : null;
                 NormalizeSpriteSize(layer, maxSide);
                 return true;
             }
@@ -248,6 +250,13 @@ namespace DynamicFloorPlanSign.Common.Warning
                 return true;
             }
             return false;
+        }
+
+        /// <summary>Whether a color sprite is a base with a main color to replace: the white plates have none.</summary>
+        public static bool CanRecolor(string sprite)
+        {
+            return sprite != null && sprite.StartsWith("Bases/", StringComparison.Ordinal) &&
+                   !sprite.StartsWith("Bases/WhitePlate", StringComparison.Ordinal);
         }
 
         // 0 keeps the sprite's own size (the templates); a size given keeps both sides in range.
